@@ -2664,11 +2664,14 @@ a.group-project.active {
 /* Identidade dos projetos na barra do Grupo DashWatch */
 .group-project-dashwatch {
     color: #fff;
-    font-size: 12px;
-    letter-spacing: .2px;
-    text-transform: none;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -.7px;
+    line-height: 1;
+    text-transform: uppercase;
 }
-.group-project-dashwatch span { color: #e32636; }
+.group-project-dashwatch span { color: var(--red); }
 .group-project-dashwatch:hover,
 .group-project-dashwatch.active {
     background: transparent;
