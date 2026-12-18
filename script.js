@@ -1,3 +1,9 @@
+/* Em páginas de notícias antigas, delega toda a interface ao normalizador atual. */
+if (decodeURIComponent(window.location.pathname).startsWith("/notícias/")) {
+    const normalizer = document.createElement("script");
+    normalizer.src = "/news.js";
+    document.head.appendChild(normalizer);
+} else {
 const themeToggle = document.getElementById("theme-toggle");
 
 /* =========================
@@ -691,3 +697,5 @@ document.addEventListener("keydown", event => {
         }
     });
 })();
+
+}
