@@ -2646,7 +2646,7 @@ a.group-project {
 }
 a.group-project:hover,
 a.group-project.active {
-    background: var(--red);
+    background: transparent;
     color: #fff;
 }
 @media (max-width: 600px) {
@@ -2657,7 +2657,6 @@ a.group-project.active {
         scrollbar-width: none;
     }
     .group-bar-inner::-webkit-scrollbar { display: none; }
-    .group-brand { font-size: 9px; letter-spacing: .7px; }
     .group-project { padding: 0 9px; font-size: 8px; }
 }
 
