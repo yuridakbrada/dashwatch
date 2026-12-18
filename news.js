@@ -10,33 +10,15 @@ function dwStorageSet(key, value) {
 
 /* Padronização global das páginas de notícias com a estrutura real do index.html. */
 (function normalizeArticleLayout() {
-    // Remove CSS antigo embutido nas notícias e carrega a mesma folha visual da página inicial.
+    // Remove os estilos antigos embutidos e garante o CSS editorial atual em todas as notícias.
     document.querySelectorAll("style").forEach(style => style.remove());
-
-    const homeStyles = document.createElement("link");
-    homeStyles.rel = "stylesheet";
-    homeStyles.href = "../../../style.css";
-    document.head.appendChild(homeStyles);
-
-    // O CSS editorial da notícia fica depois do CSS da home para preservar o layout do artigo.
     let articleStyles = document.querySelector('link[rel="stylesheet"][href*="article.css"]');
-    if (articleStyles) {
-        articleStyles.remove();
-        homeStyles.addEventListener("load", () => document.head.appendChild(articleStyles), { once: true });
-        // Fallback para cache/local ou navegadores que não disparem load como esperado.
-        setTimeout(() => {
-            if (!articleStyles.isConnected) document.head.appendChild(articleStyles);
-        }, 0);
-    } else {
+    if (!articleStyles) {
         articleStyles = document.createElement("link");
         articleStyles.rel = "stylesheet";
         articleStyles.href = "../../article.css";
-        homeStyles.addEventListener("load", () => document.head.appendChild(articleStyles), { once: true });
-        setTimeout(() => {
-            if (!articleStyles.isConnected) document.head.appendChild(articleStyles);
-        }, 0);
+        document.head.appendChild(articleStyles);
     }
-
     const oldHeader = document.querySelector("header");
     if (oldHeader) {
         oldHeader.outerHTML = `
