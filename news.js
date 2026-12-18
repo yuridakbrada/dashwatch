@@ -231,33 +231,76 @@ document.querySelectorAll("[data-categoria]").forEach(link => {
     });
 });
 
-// Compartilhamento nativo: usa o menu do Windows e dos celulares.
+// Compartilhamento por plataforma nas páginas de notícias.
 (function setupArticleSharing() {
-    function addShareButton() {
+    function addShareButtons() {
         const article = document.querySelector("main article");
-        if (!article || article.querySelector("[data-share-article]")) return;
-        const firstMedia = article.querySelector(".image-wrapper");
-        if (!firstMedia) return;
-        const wrapper = document.createElement("div");
-        wrapper.className = "article-share";
-        wrapper.innerHTML = '<button class="share-button" type="button" data-share-article><span aria-hidden="true">↗</span> Compartilhar</button>';
-        firstMedia.parentNode.insertBefore(wrapper, firstMedia);
+        if (!article) return;
+        let wrapper = article.querySelector(".article-share");
+        if (!wrapper) {
+            const firstMedia = article.querySelector(".image-wrapper");
+            if (!firstMedia) return;
+            wrapper = document.createElement("div");
+            wrapper.className = "article-share";
+            firstMedia.parentNode.insertBefore(wrapper, firstMedia);
+        }
+        if (!wrapper.querySelector("[data-share-whatsapp]")) {
+            wrapper.insertAdjacentHTML("beforeend", '<button class="share-button share-whatsapp" type="button" data-share-whatsapp aria-label="Compartilhar no WhatsApp">WhatsApp</button>');
+        }
+        if (!wrapper.querySelector("[data-share-discord]")) {
+            wrapper.insertAdjacentHTML("beforeend", '<button class="share-button share-discord" type="button" data-share-discord aria-label="Copiar notícia para compartilhar no Discord">Discord</button>');
+        }
+        if (!wrapper.querySelector("[data-share-article]")) {
+            wrapper.insertAdjacentHTML("beforeend", '<button class="share-button" type="button" data-share-article><span aria-hidden="true">↗</span> Compartilhar</button>');
+        }
     }
-    addShareButton();
+
+    addShareButtons();
+
     document.addEventListener("click", async event => {
-        const button = event.target.closest("[data-share-article]");
-        if (!button) return;
-        const shareData = { title: document.querySelector("main article h1")?.textContent?.trim() || document.title, url: window.location.href };
+        const whatsappButton = event.target.closest("[data-share-whatsapp]");
+        const discordButton = event.target.closest("[data-share-discord]");
+        const nativeButton = event.target.closest("[data-share-article]");
+        if (!whatsappButton && !discordButton && !nativeButton) return;
+
+        const title = document.querySelector("main article h1")?.textContent?.trim() || document.title;
+        const url = window.location.href;
+        const message = title + " — " + url;
+
+        if (whatsappButton) {
+            const whatsappURL = "https://wa.me/?text=" + encodeURIComponent(message);
+            window.open(whatsappURL, "_blank", "noopener,noreferrer");
+            return;
+        }
+
+        if (discordButton) {
+            try {
+                if (navigator.clipboard?.writeText) {
+                    await navigator.clipboard.writeText(message);
+                    const original = discordButton.textContent;
+                    discordButton.textContent = "Copiado!";
+                    window.setTimeout(() => { discordButton.textContent = original; }, 1800);
+                } else {
+                    window.prompt("Copie o título e o link para compartilhar no Discord:", message);
+                }
+            } catch (error) {
+                console.error("[DashWatch] Falha ao copiar para o Discord:", error);
+                window.prompt("Copie o título e o link para compartilhar no Discord:", message);
+            }
+            return;
+        }
+
+        const shareData = { title, url };
         try {
             if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
                 await navigator.share(shareData);
             } else if (navigator.clipboard?.writeText) {
-                await navigator.clipboard.writeText(shareData.url);
-                const original = button.innerHTML;
-                button.textContent = "Link copiado!";
-                window.setTimeout(() => { button.innerHTML = original; }, 1800);
+                await navigator.clipboard.writeText(url);
+                const original = nativeButton.innerHTML;
+                nativeButton.textContent = "Link copiado!";
+                window.setTimeout(() => { nativeButton.innerHTML = original; }, 1800);
             } else {
-                window.prompt("Copie o link da notícia:", shareData.url);
+                window.prompt("Copie o link da notícia:", url);
             }
         } catch (error) {
             if (error?.name !== "AbortError") console.error("[DashWatch] Falha ao compartilhar:", error);
