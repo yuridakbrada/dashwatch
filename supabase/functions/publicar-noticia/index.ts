@@ -73,7 +73,7 @@ function decodeBase64(value: string): string {
 
 function githubHeaders() {
   return {
-    "Authorization": \`Bearer \${GITHUB_TOKEN}\`,
+    "Authorization": `Bearer ${GITHUB_TOKEN}`,
     "Accept": "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
   };
@@ -85,11 +85,11 @@ function githubPath(path: string): string {
 
 async function getGitHubFile(path: string) {
   const response = await fetch(
-    \`https://api.github.com/repos/\${GITHUB_OWNER}/\${GITHUB_REPO}/contents/\${githubPath(path)}?ref=\${GITHUB_BRANCH}\`,
+    `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${githubPath(path)}?ref=${GITHUB_BRANCH}`,
     { headers: githubHeaders() },
   );
   if (response.status === 404) return null;
-  if (!response.ok) throw new Error(\`GitHub não conseguiu ler \${path}: \${response.status}\`);
+  if (!response.ok) throw new Error(`GitHub não conseguiu ler ${path}: ${response.status}`);
   return await response.json();
 }
 
@@ -100,14 +100,14 @@ async function saveGitHubFile(path: string, content: string, message: string) {
   };
   if (existing?.sha) body.sha = existing.sha;
   const response = await fetch(
-    \`https://api.github.com/repos/\${GITHUB_OWNER}/\${GITHUB_REPO}/contents/\${githubPath(path)}\`,
+    `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${githubPath(path)}`,
     {
       method: "PUT",
       headers: { ...githubHeaders(), "Content-Type": "application/json" },
       body: JSON.stringify(body),
     },
   );
-  if (!response.ok) throw new Error(\`GitHub não conseguiu salvar \${path}: \${await response.text()}\`);
+  if (!response.ok) throw new Error(`GitHub não conseguiu salvar ${path}: ${await response.text()}`);
   return await response.json();
 }
 
@@ -145,7 +145,7 @@ function normalizeMediaURL(value: unknown): string {
       const match = url.pathname.match(/^\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/);
       if (!match) return "";
       url.hostname = "raw.githubusercontent.com";
-      url.pathname = \`/\${match[1]}/\${match[2]}/\${match[3]}/\${match[4]}\`;
+      url.pathname = `/${match[1]}/${match[2]}/${match[3]}/${match[4]}`;
       return url.href;
     }
     return url.hostname === "raw.githubusercontent.com" ? url.href : "";
@@ -156,21 +156,21 @@ function renderBlock(block: any): string {
   const type = String(block?.tipo ?? "");
   const text = escapeHTML(block?.texto ?? "");
   const caption = escapeHTML(block?.legenda ?? "");
-  if (type === "titulo") return \`<h2>\${text}</h2>\`;
-  if (type === "citacao") return \`<blockquote><p>\${text}</p></blockquote>\`;
-  if (type === "paragrafo") return \`<p>\${text}</p>\`;
+  if (type === "titulo") return `<h2>${text}</h2>`;
+  if (type === "citacao") return `<blockquote><p>${text}</p></blockquote>`;
+  if (type === "paragrafo") return `<p>${text}</p>`;
   if (type === "imagem" || type === "midia") {
     const original = String(block?.url ?? "");
     const youtubeId = type === "midia" ? getYouTubeId(original) : "";
-    if (youtubeId) return \`<div class="image-wrapper"><div class="image"><iframe src="https://www.youtube-nocookie.com/embed/\${youtubeId}" title="\${caption || "Vídeo do YouTube"}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>\${caption ? \`<div class="caption">\${caption}</div>\` : ""}</div>\`;
+    if (youtubeId) return `<div class="image-wrapper"><div class="image"><iframe src="https://www.youtube-nocookie.com/embed/${youtubeId}" title="${caption || "Vídeo do YouTube"}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>${caption ? `<div class="caption">${caption}</div>` : ""}</div>`;
     const url = type === "imagem" ? safeArticleAsset(original) : normalizeMediaURL(original);
     if (!url) return "";
     const path = url.startsWith("https://") ? new URL(url).pathname.toLowerCase() : url.split("?")[0].toLowerCase();
     const videoTypes: Record<string, string> = { ".mp4": "video/mp4", ".webm": "video/webm", ".ogg": "video/ogg" };
     const ext = Object.keys(videoTypes).find(e => path.endsWith(e));
-    if (ext) return \`<div class="image-wrapper"><div class="image"><video controls playsinline preload="metadata"><source src="\${escapeHTML(url)}" type="\${videoTypes[ext]}">Seu navegador não suporta vídeo HTML5.</video></div>\${caption ? \`<div class="caption">\${caption}</div>\` : ""}</div>\`;
+    if (ext) return `<div class="image-wrapper"><div class="image"><video controls playsinline preload="metadata"><source src="${escapeHTML(url)}" type="${videoTypes[ext]}">Seu navegador não suporta vídeo HTML5.</video></div>${caption ? `<div class="caption">${caption}</div>` : ""}</div>`;
     if ([".png", ".jpg", ".jpeg", ".webp", ".gif"].some(e => path.endsWith(e))) {
-      return \`<div class="image-wrapper"><div class="image"><img src="\${escapeHTML(url)}" alt="\${caption}" loading="lazy"></div>\${caption ? \`<div class="caption">\${caption}</div>\` : ""}</div>\`;
+      return `<div class="image-wrapper"><div class="image"><img src="${escapeHTML(url)}" alt="${caption}" loading="lazy"></div>${caption ? `<div class="caption">${caption}</div>` : ""}</div>`;
     }
   }
   return "";
@@ -182,9 +182,9 @@ function renderSources(sources: any[]): string {
     if (typeof source === "string") return escapeHTML(source);
     const name = escapeHTML(source?.nome ?? "Fonte");
     const url = safeURL(source?.url);
-    return url ? \`<a href="\${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">\${name}</a>\` : name;
+    return url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${name}</a>` : name;
   });
-  return \`<div class="source"><strong>Fontes:</strong><br>\${items.join("<br>")}</div>\`;
+  return `<div class="source"><strong>Fontes:</strong><br>${items.join("<br>")}</div>`;
 }
 
 function buildArticle(article: any): string {
@@ -199,18 +199,18 @@ function buildArticle(article: any): string {
   const author = "yuridakbrada";
   const dateParts = String(article.data).split("-");
   const months = ["", "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-  const formattedDate = dateParts.length === 3 ? \`\${dateParts[2]} de \${months[Number(dateParts[1])] ?? ""} de \${dateParts[0]}\` : article.data;
+  const formattedDate = dateParts.length === 3 ? `${dateParts[2]} de ${months[Number(dateParts[1])] ?? ""} de ${dateParts[0]}` : article.data;
   const body = Array.isArray(article.corpo) ? article.corpo.map(renderBlock).join("\n") : "";
   const sources = renderSources(article.fontes ?? []);
   let cover = "";
   if (coverURL) {
     if (isVideo) {
       const type = coverPath.endsWith(".mp4") ? "video/mp4" : coverPath.endsWith(".webm") ? "video/webm" : "video/ogg";
-      cover = \`<div class="image-wrapper"><div class="image"><video controls playsinline preload="metadata"><source src="\${escapeHTML(coverURL)}" type="\${type}">Seu navegador não suporta vídeo HTML5.</video></div>\${caption ? \`<div class="caption">\${caption}</div>\` : ""}</div>\`;
-    } else cover = \`<div class="image-wrapper"><div class="image"><img src="\${escapeHTML(coverURL)}" alt="\${caption}"></div>\${caption ? \`<div class="caption">\${caption}</div>\` : ""}</div>\`;
+      cover = `<div class="image-wrapper"><div class="image"><video controls playsinline preload="metadata"><source src="${escapeHTML(coverURL)}" type="${type}">Seu navegador não suporta vídeo HTML5.</video></div>${caption ? `<div class="caption">${caption}</div>` : ""}</div>`;
+    } else cover = `<div class="image-wrapper"><div class="image"><img src="${escapeHTML(coverURL)}" alt="${caption}"></div>${caption ? `<div class="caption">${caption}</div>` : ""}</div>`;
   }
-  return \`<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>\${title} | DashWatch</title>
+  return `<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} | DashWatch</title>
 <link rel="shortcut icon" href="../../../assets/dashwatch_favicon.png" type="image/x-icon"><link rel="stylesheet" href="../../article.css"><link rel="stylesheet" href="../../../style.css"></head>
 <body>
 <header class="site-header">
@@ -270,10 +270,10 @@ OneSignalDeferred.push(async function(OneSignal) {
   });
 });
 </script>
-<main><article><a class="back" href="../../../index.html">← VOLTAR PARA O PORTAL</a><br><div class="category">\${category}</div><h1>\${title}</h1><p class="subtitle">\${description}</p>
-<div class="info"><span>Publicado em \${formattedDate}</span><span class="dot">•</span><span>Por <strong>\${author}</strong></span></div>
-\${cover}<div class="body">\${body}</div>\${sources}</article></main>
-<footer><strong>DashWatch</strong><br>Notícias de Geometry Dash · \${dateParts[0]}</footer><script src="../../../news.js"></script></body></html>\`;
+<main><article><a class="back" href="../../../index.html">← VOLTAR PARA O PORTAL</a><br><div class="category">${category}</div><h1>${title}</h1><p class="subtitle">${description}</p>
+<div class="info"><span>Publicado em ${formattedDate}</span><span class="dot">•</span><span>Por <strong>${author}</strong></span></div>
+${cover}<div class="body">${body}</div>${sources}</article></main>
+<footer><strong>DashWatch</strong><br>Notícias de Geometry Dash · ${dateParts[0]}</footer><script src="../../../news.js"></script></body></html>`;
 }
 
 function validArticleInput(article: any): string | null {
@@ -302,7 +302,7 @@ Deno.serve(async (req: Request) => {
     const authorization = req.headers.get("Authorization");
     if (!authorization?.startsWith("Bearer ")) return jsonResponse({ erro: "Sessão não informada." }, 401, headers);
 
-    const userResponse = await fetch(\`\${SUPABASE_URL}/auth/v1/user\`, {
+    const userResponse = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
       headers: { "Authorization": authorization, "apikey": SUPABASE_KEY },
     });
     if (!userResponse.ok) return jsonResponse({ erro: "Sessão inválida." }, 401, headers);
@@ -329,7 +329,7 @@ Deno.serve(async (req: Request) => {
       if (position !== 0) news.forEach(item => { if (item.url !== path && Number(item.destaque) === position) delete item.destaque; });
       if (position === 0) delete target.destaque;
       else target.destaque = position;
-      await writeNews(news, \`Atualiza destaque: \${target.titulo}\`);
+      await writeNews(news, `Atualiza destaque: ${target.titulo}`);
       return jsonResponse({ sucesso: true, mensagem: "Destaques atualizados." }, 200, headers);
     }
 
@@ -356,9 +356,9 @@ Deno.serve(async (req: Request) => {
         tags: Array.isArray(article.tags) ? article.tags : [],
       };
       const html = buildArticle(article);
-      await saveGitHubFile(path, html, \`Edita notícia: \${article.titulo}\`);
+      await saveGitHubFile(path, html, `Edita notícia: ${article.titulo}`);
       Object.assign(entry, updatedEntry);
-      await writeNews(news, \`Atualiza catálogo após edição: \${article.titulo}\`);
+      await writeNews(news, `Atualiza catálogo após edição: ${article.titulo}`);
       return jsonResponse({ sucesso: true, mensagem: "Notícia atualizada com sucesso!", url: path }, 200, headers);
     }
 
@@ -369,7 +369,7 @@ Deno.serve(async (req: Request) => {
     const slug = slugify(article.titulo);
     if (!slug) return jsonResponse({ erro: "Não foi possível criar o endereço da notícia." }, 400, headers);
     const [year, month] = article.data.split("-");
-    const articlePath = \`notícias/\${year}/\${month}/\${slug}.html\`;
+    const articlePath = `notícias/${year}/${month}/${slug}.html`;
     if (await getGitHubFile(articlePath)) return jsonResponse({ erro: "Já existe uma notícia com esse endereço. Altere o título." }, 409, headers);
 
     const news = await readNews();
@@ -379,9 +379,9 @@ Deno.serve(async (req: Request) => {
       autor: "yuridakbrada", data: article.data, hora: String(article.hora ?? ""), url: articlePath,
       imagem: catalogImage(article.imagem), tags: Array.isArray(article.tags) ? article.tags : [],
     };
-    await saveGitHubFile(articlePath, buildArticle(article), \`Publica notícia: \${article.titulo}\`);
+    await saveGitHubFile(articlePath, buildArticle(article), `Publica notícia: ${article.titulo}`);
     news.unshift(entry);
-    await writeNews(news, \`Atualiza noticias.json: \${article.titulo}\`);
+    await writeNews(news, `Atualiza noticias.json: ${article.titulo}`);
     return jsonResponse({ sucesso: true, mensagem: "Notícia publicada com sucesso!", url: articlePath }, 200, headers);
   } catch (error) {
     console.error(error);
