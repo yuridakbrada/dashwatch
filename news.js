@@ -37,8 +37,7 @@ function dwStorageSet(key, value) {
         groupBar.setAttribute("aria-label", "Projetos do Grupo DashWatch");
         groupBar.innerHTML = `
             <div class="group-bar-inner">
-                <span class="group-brand">GRUPO</span>
-                <div class="group-projects">
+                                <div class="group-projects">
                     <a class="group-project group-project-dashwatch active" href="../../../" aria-current="page">Dash<span>Watch</span></a>
                     <span class="group-project group-project-quadros" title="QUADROS. — revista em desenvolvimento">QUADROS.</span>
                 </div>
