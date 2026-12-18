@@ -849,44 +849,16 @@ footer strong {
 }
 
 
-/* Botão de compartilhamento nativo */
-.article-share { display:flex; justify-content:flex-end; margin:18px 0 -10px; }
-.share-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:9px 15px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); font:700 12px/1 Arial,Helvetica,sans-serif; cursor:pointer; transition:border-color .2s ease,background .2s ease,transform .2s ease; }
-.share-button span { color:var(--accent); font-size:17px; line-height:1; }
-.share-button:hover { border-color:var(--accent); transform:translateY(-1px); }
-.share-button:focus-visible { outline:3px solid rgba(199,25,32,.35); outline-offset:3px; }
-
-
-/* Compartilhamento por plataforma */
-.article-share {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 8px;
-    margin: 18px 0 -10px;
-}
-.article-share .share-button {
-    min-height: 38px;
-    padding: 9px 13px;
-    border-radius: 8px;
-}
-.article-share .share-whatsapp {
-    border-color: rgba(37, 211, 102, .45);
-}
-.article-share .share-whatsapp:hover {
-    border-color: #25d366;
-}
-.article-share .share-discord {
-    border-color: rgba(88, 101, 242, .45);
-}
-.article-share .share-discord:hover {
-    border-color: #5865f2;
-}
-@media (max-width: 480px) {
-    .article-share {
-        justify-content: flex-start;
-    }
-    .article-share .share-button {
-        flex: 1 1 auto;
-    }
-}
+/* Compartilhamento — botões amplos alinhados à largura da notícia */
+.article-share{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:12px;margin:18px 0}
+.article-share .share-button{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;min-height:58px;padding:14px 18px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:800 15px/1 Arial,Helvetica,sans-serif;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.article-share .share-button:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.share-brand-icon{display:block;flex:0 0 25px;width:25px;height:25px}
+.article-share .share-whatsapp{color:#168c45;border-color:rgba(37,211,102,.45)}
+.article-share .share-whatsapp:hover{border-color:#25d366}
+.article-share .share-discord{color:#5865f2;border-color:rgba(88,101,242,.45)}
+.article-share .share-discord:hover{border-color:#5865f2}
+.article-share .share-native{color:var(--text);border-color:var(--border)}
+.article-share .share-native .share-brand-icon{color:var(--accent)}
+.article-share .share-button:focus-visible{outline:3px solid rgba(199,25,32,.35);outline-offset:3px}
+@media(max-width:600px){.article-share{grid-template-columns:1fr;gap:9px}.article-share .share-button{min-height:54px;justify-content:flex-start;padding:13px 18px;font-size:14px}}
