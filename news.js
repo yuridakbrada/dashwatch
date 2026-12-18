@@ -19,6 +19,18 @@ function dwStorageSet(key, value) {
         articleStyles.href = "../../article.css";
         document.head.appendChild(articleStyles);
     }
+
+    // A folha oficial do index é carregada por último para que o header use exatamente o mesmo CSS.
+    let homeStyles = document.querySelector('link[rel="stylesheet"][href*="style.css"]');
+    if (!homeStyles) {
+        homeStyles = document.createElement("link");
+        homeStyles.rel = "stylesheet";
+        homeStyles.href = "../../../style.css";
+        document.head.appendChild(homeStyles);
+    } else {
+        homeStyles.remove();
+        document.head.appendChild(homeStyles);
+    }
     const oldHeader = document.querySelector("header");
     if (oldHeader) {
         oldHeader.outerHTML = `
