@@ -211,13 +211,13 @@ function buildArticle(article: any): string {
   }
   return \`<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>\${title} | DashWatch</title>
-<link rel="shortcut icon" href="../../../assets/dashwatch_favicon.png" type="image/x-icon"><link rel="stylesheet" href="../../article.css"></head>
+<link rel="shortcut icon" href="../../../assets/dashwatch_favicon.png" type="image/x-icon"><link rel="stylesheet" href="../../article.css"><link rel="stylesheet" href="../../../style.css"></head>
 <body>
 <header class="site-header">
   <div class="header-top">
     <div class="header-inner">
       <div class="brand-block">
-        <a href="../../../index.html" class="logo" aria-label="DashWatch">DASH<span>WATCH</span></a>
+        <a href="/" class="logo" aria-label="DashWatch">\n                    DASH<span>WATCH</span>\n                </a>
         <div class="masthead-tagline">Notícia em sua mão!</div>
       </div>
       <div class="header-actions">
