@@ -14,6 +14,21 @@ let noticias = [];
 
 const searchInput = document.getElementById("search-input");
 const searchResults = document.getElementById("search-results");
+const searchControl = document.querySelector(".search-control");
+const mobileSearchToggle = document.getElementById("mobile-search-toggle");
+
+if (mobileSearchToggle) {
+    mobileSearchToggle.addEventListener("click", () => {
+        const aberto = searchControl.classList.toggle("is-open");
+        mobileSearchToggle.setAttribute("aria-expanded", String(aberto));
+        mobileSearchToggle.setAttribute("aria-label", aberto ? "Fechar pesquisa" : "Abrir pesquisa");
+        if (aberto) searchInput.focus();
+        else {
+            searchInput.value = "";
+            searchResults.classList.remove("active");
+        }
+    });
+}
 
 
 /* Normaliza texto para permitir pesquisas
@@ -192,6 +207,11 @@ searchInput.addEventListener("input", () => {
 document.addEventListener("click", evento => {
     if (!evento.target.closest(".search-control")) {
         searchResults.classList.remove("active");
+        if (searchControl) {
+            searchControl.classList.remove("is-open");
+            mobileSearchToggle?.setAttribute("aria-expanded", "false");
+            mobileSearchToggle?.setAttribute("aria-label", "Abrir pesquisa");
+        }
     }
 });
 
@@ -199,6 +219,9 @@ searchInput.addEventListener("keydown", evento => {
     if (evento.key === "Escape") {
         searchResults.classList.remove("active");
         searchInput.blur();
+        searchControl?.classList.remove("is-open");
+        mobileSearchToggle?.setAttribute("aria-expanded", "false");
+        mobileSearchToggle?.setAttribute("aria-label", "Abrir pesquisa");
     }
 });
 
