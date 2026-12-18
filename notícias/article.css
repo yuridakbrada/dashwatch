@@ -862,3 +862,22 @@ footer strong {
 .article-share .share-native .share-brand-icon{color:var(--accent)}
 .article-share .share-button:focus-visible{outline:3px solid rgba(199,25,32,.35);outline-offset:3px}
 @media(max-width:600px){.article-share{grid-template-columns:1fr;gap:9px}.article-share .share-button{min-height:54px;justify-content:flex-start;padding:13px 18px;font-size:14px}}
+
+
+/* Botões de compartilhamento somente com ícones */
+.article-share .share-button {
+    justify-content: center;
+    gap: 0;
+    padding: 14px;
+}
+.article-share .share-brand-icon {
+    flex-basis: 28px;
+    width: 28px;
+    height: 28px;
+}
+@media (max-width: 600px) {
+    .article-share .share-button {
+        justify-content: center;
+        padding: 13px;
+    }
+}
