@@ -66,7 +66,9 @@ function dwStorageSet(key, value) {
 </header>`;
     }
 
-    document.querySelector("footer #theme-toggle")?.remove();
+    document.querySelectorAll("#theme-toggle").forEach(button => {
+        if (!button.closest(".site-header")) button.remove();
+    });
 
     // Notícias novas já inicializam o SDK no próprio HTML; só inicializa aqui nas antigas.
     if (!document.querySelector('script[src*="OneSignalSDK.page.js"]')) {
