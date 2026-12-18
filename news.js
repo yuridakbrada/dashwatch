@@ -8,45 +8,85 @@ function dwStorageSet(key, value) {
     catch (error) { console.warn("[DashWatch] Não foi possível salvar no armazenamento local:", error); return false; }
 }
 
-/* Atualiza páginas antigas para o cabeçalho atual da página inicial. */
-const legacyHeader = document.querySelector("header:not(.site-header)");
-if (legacyHeader) {
-    legacyHeader.outerHTML = `
+/* Padronização global das páginas de notícias com a estrutura real do index.html. */
+(function normalizeArticleLayout() {
+    // Remove CSS antigo embutido nas notícias e carrega a mesma folha visual da página inicial.
+    document.querySelectorAll("style").forEach(style => style.remove());
+
+    const homeStyles = document.createElement("link");
+    homeStyles.rel = "stylesheet";
+    homeStyles.href = "../../../style.css";
+    document.head.appendChild(homeStyles);
+
+    // O CSS editorial da notícia fica depois do CSS da home para preservar o layout do artigo.
+    let articleStyles = document.querySelector('link[rel="stylesheet"][href*="article.css"]');
+    if (articleStyles) {
+        articleStyles.remove();
+        homeStyles.addEventListener("load", () => document.head.appendChild(articleStyles), { once: true });
+        // Fallback para cache/local ou navegadores que não disparem load como esperado.
+        setTimeout(() => {
+            if (!articleStyles.isConnected) document.head.appendChild(articleStyles);
+        }, 0);
+    } else {
+        articleStyles = document.createElement("link");
+        articleStyles.rel = "stylesheet";
+        articleStyles.href = "../../article.css";
+        homeStyles.addEventListener("load", () => document.head.appendChild(articleStyles), { once: true });
+        setTimeout(() => {
+            if (!articleStyles.isConnected) document.head.appendChild(articleStyles);
+        }, 0);
+    }
+
+    const oldHeader = document.querySelector("header");
+    if (oldHeader) {
+        oldHeader.outerHTML = `
 <header class="site-header">
-  <div class="header-top"><div class="header-inner">
-    <div class="brand-block">
-      <a href="../../../index.html" class="logo" aria-label="DashWatch">DASH<span>WATCH</span></a>
-      <div class="masthead-tagline">Notícia em sua mão!</div>
-    </div>
-    <div class="header-actions">
-      <div class="search-control">
-        <div class="search-box">
-          <img class="header-svg-icon search-svg-icon" src="../../../assets/pesquisa.svg" alt="" aria-hidden="true">
-          <input type="search" id="search-input" placeholder="Pesquisar notícias..." aria-label="Pesquisar notícias" autocomplete="off">
+    <div class="header-top">
+        <div class="header-inner">
+            <div class="brand-block">
+                <a href="../../../index.html" class="logo" aria-label="DashWatch">
+                    DASH<span>WATCH</span>
+                </a>
+                <div class="masthead-tagline">Notícia em sua mão!</div>
+            </div>
+            <div class="header-actions">
+                <div class="search-control">
+                    <div class="search-box">
+                        <img class="header-svg-icon search-svg-icon" src="../../../assets/pesquisa.svg" alt="" aria-hidden="true">
+                        <input type="search" id="search-input" placeholder="Pesquisar notícias..." aria-label="Pesquisar notícias" autocomplete="off">
+                    </div>
+                    <div class="search-results" id="search-results" role="list" aria-live="polite"></div>
+                </div>
+                <button id="theme-toggle" aria-label="Alternar tema" title="Alternar tema" type="button"><img class="header-svg-icon theme-svg-icon" src="../../../assets/lua.svg" alt="" aria-hidden="true"></button>
+                <button id="ativar-notificacoes" type="button" aria-label="Ativar notificações" title="Ativar notificações"><img class="header-svg-icon" src="../../../assets/sino.svg" alt="" aria-hidden="true"></button>
+                <a id="apoia-se" class="header-support-link" href="https://apoia.se/dashwatch" aria-label="Apoie o DashWatch" title="Apoia-se"><img class="header-svg-icon support-svg-icon" src="../../../assets/moedas.svg" alt="" aria-hidden="true"></a>
+            </div>
         </div>
-        <div class="search-results" id="search-results" role="list" aria-live="polite"></div>
-      </div>
-      <button id="theme-toggle" aria-label="Alternar tema" title="Alternar tema" type="button"><img class="header-svg-icon theme-svg-icon" src="../../../assets/lua.svg" alt="" aria-hidden="true"></button>
-      <button id="ativar-notificacoes" type="button" aria-label="Ativar notificações" title="Ativar notificações"><img class="header-svg-icon" src="../../../assets/sino.svg" alt="" aria-hidden="true"></button>
-      <a id="apoia-se" class="header-support-link" href="https://apoia.se/dashwatch" aria-label="Apoie o DashWatch" title="Apoia-se"><img class="header-svg-icon support-svg-icon" src="../../../assets/moedas.svg" alt="" aria-hidden="true"></a>
     </div>
-  </div></div>
-  <nav class="main-nav"><div class="nav-inner">
-    <a href="../../../index.html#destaque">DESTAQUE</a>
-    <div class="dropdown">
-      <button class="dropdown-button" id="categoriesButton" aria-expanded="false" aria-controls="categoriesMenu">CATEGORIAS <img class="arrow-icon" src="../../../assets/seta.svg" alt="" aria-hidden="true"></button>
-      <div class="dropdown-menu" id="categoriesMenu" hidden>
-        <a href="../../../index.html#ultimas" data-categoria="Competição">COMPETIÇÃO</a>
-        <a href="../../../index.html#ultimas" data-categoria="Níveis">NÍVEIS</a>
-        <a href="../../../index.html#ultimas" data-categoria="Comunidade">COMUNIDADE</a>
-        <a href="../../../index.html#ultimas" data-categoria="Atualizações">ATUALIZAÇÕES</a>
-        <a href="../../../index.html#ultimas" data-categoria="Ferramentas">FERRAMENTAS</a>
-      </div>
-    </div>
-  </div></nav>
+    <nav class="main-nav">
+        <div class="nav-inner">
+            <a href="../../../index.html#destaque">DESTAQUE</a>
+            <div class="dropdown">
+                <button class="dropdown-button" id="categoriesButton" aria-expanded="false" aria-controls="categoriesMenu">
+                    CATEGORIAS
+                    <img class="arrow-icon" src="../../../assets/seta.svg" alt="" aria-hidden="true">
+                </button>
+                <div class="dropdown-menu" id="categoriesMenu" hidden>
+                    <a href="#" data-categoria="Competição">COMPETIÇÃO</a>
+                    <a href="#" data-categoria="Níveis">NÍVEIS</a>
+                    <a href="#" data-categoria="Comunidade">COMUNIDADE</a>
+                    <a href="#" data-categoria="Atualizações">ATUALIZAÇÕES</a>
+                    <a href="#" data-categoria="Ferramentas">FERRAMENTAS</a>
+                </div>
+            </div>
+        </div>
+    </nav>
 </header>`;
+    }
+
     document.querySelector("footer #theme-toggle")?.remove();
 
+    // Reutiliza a inicialização existente quando a página já carrega o SDK no HTML.
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     window.OneSignalDeferred.push(async function(OneSignal) {
         await OneSignal.init({
@@ -61,12 +101,13 @@ if (legacyHeader) {
             await OneSignal.User.PushSubscription.optIn();
         });
     });
-    const sdk = document.createElement("script");
-    sdk.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";
-    sdk.defer = true;
-    document.head.appendChild(sdk);
-}
-
+    if (!document.querySelector('script[src*="OneSignalSDK.page.js"]')) {
+        const sdk = document.createElement("script");
+        sdk.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";
+        sdk.defer = true;
+        document.head.appendChild(sdk);
+    }
+})();
 const themeToggle = document.getElementById("theme-toggle");
 const searchInput = document.getElementById("search-input");
 const searchResults = document.getElementById("search-results");
