@@ -265,7 +265,8 @@ document.querySelectorAll("[data-categoria]").forEach(link => {
 
         const title = document.querySelector("main article h1")?.textContent?.trim() || document.title;
         const url = window.location.href;
-        const message = title + " — " + url;
+        const intro = "Leia esta notícia que eu encontrei aqui!";
+        const message = intro + "\\n\\n" + title + " — " + url;
 
         if (whatsappButton) {
             const whatsappURL = "https://wa.me/?text=" + encodeURIComponent(message);
@@ -290,17 +291,17 @@ document.querySelectorAll("[data-categoria]").forEach(link => {
             return;
         }
 
-        const shareData = { title, url };
+        const shareData = { title, text: intro + "\\n\\n" + title, url };
         try {
             if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
                 await navigator.share(shareData);
             } else if (navigator.clipboard?.writeText) {
-                await navigator.clipboard.writeText(url);
+                await navigator.clipboard.writeText(message);
                 const original = nativeButton.innerHTML;
                 nativeButton.textContent = "Link copiado!";
                 window.setTimeout(() => { nativeButton.innerHTML = original; }, 1800);
             } else {
-                window.prompt("Copie o link da notícia:", url);
+                window.prompt("Copie a mensagem para compartilhar:", message);
             }
         } catch (error) {
             if (error?.name !== "AbortError") console.error("[DashWatch] Falha ao compartilhar:", error);
