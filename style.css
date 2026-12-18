@@ -2587,3 +2587,8 @@ body.dark-mode .header-svg-icon { filter: invert(1); }
         transition-duration: .01ms !important;
     }
 }
+
+/* Contraste do identificador DASHWATCH */
+.eyebrow {
+    color: #fff;
+}
