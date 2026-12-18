@@ -2867,7 +2867,7 @@ a.group-project.active {
 }
 
 
-/* Ajustes da pesquisa: lupa visível no desktop e busca presa ao cabeçalho no mobile */
+/* Ajustes da pesquisa: lupa visível no desktop e busca centralizada dentro do cabeçalho mobile */
 @media (min-width: 651px) {
     .mobile-search-toggle {
         display: flex;
@@ -2891,13 +2891,13 @@ a.group-project.active {
     .search-control.is-open {
         position: absolute;
         z-index: 5000;
-        top: calc(100% + 8px);
-        right: 0;
+        top: 50%;
+        left: 50%;
+        right: auto;
         bottom: auto;
-        left: auto;
         width: min(calc(100vw - 24px), 360px);
         max-width: none;
-        transform: none;
+        transform: translate(-50%, -50%);
     }
     .search-control.is-open .search-box {
         width: 100%;
