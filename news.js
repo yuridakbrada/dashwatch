@@ -40,7 +40,7 @@ function dwStorageSet(key, value) {
                 <span class="group-brand">GRUPO</span>
                 <div class="group-projects">
                     <a class="group-project group-project-dashwatch active" href="../../../" aria-current="page">Dash<span>Watch</span></a>
-                    <span class="group-project group-project-quadros" title="Quadros. — revista em desenvolvimento">Quadros.</span>
+                    <span class="group-project group-project-quadros" title="QUADROS. — revista em desenvolvimento">QUADROS.</span>
                 </div>
             </div>`;
         document.body.insertBefore(groupBar, document.body.firstChild);
