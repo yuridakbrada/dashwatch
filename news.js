@@ -38,7 +38,7 @@ function dwStorageSet(key, value) {
         groupBar.innerHTML = `
             <div class="group-bar-inner">
                                 <div class="group-projects">
-                    <a class="group-project group-project-dashwatch active" href="../../../" aria-current="page">Dash<span>Watch</span></a>
+                    <a class="group-project group-project-dashwatch active" href="../../../" aria-current="page">DASH<span>WATCH</span></a>
                     <span class="group-project group-project-quadros" title="QUADROS. — revista em desenvolvimento">QUADROS.</span>
                 </div>
             </div>`;
