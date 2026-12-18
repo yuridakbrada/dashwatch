@@ -1,34 +1,96 @@
 const themeToggle = document.getElementById("theme-toggle");
+const searchInput = document.getElementById("search-input");
+const searchResults = document.getElementById("search-results");
+const categoriesButton = document.getElementById("categoriesButton");
+const categoriesMenu = document.getElementById("categoriesMenu");
 
-if (localStorage.getItem("theme") === "dark") {
-    document.body.classList.add("dark-mode");
-    themeToggle.textContent = "☀️";
+function applyArticleTheme(theme) {
+    const dark = theme === "dark";
+    document.body.classList.toggle("dark-mode", dark);
+    const icon = themeToggle?.querySelector("img");
+    if (icon) icon.src = "../../../assets/" + (dark ? "sol.svg" : "lua.svg");
+    themeToggle?.setAttribute("aria-label", dark ? "Ativar tema claro" : "Ativar tema escuro");
 }
+applyArticleTheme(localStorage.getItem("theme") === "dark" ? "dark" : "light");
+themeToggle?.addEventListener("click", () => {
+    const next = document.body.classList.contains("dark-mode") ? "light" : "dark";
+    localStorage.setItem("theme", next);
+    applyArticleTheme(next);
+});
 
-themeToggle.addEventListener("click", () => {
-    document.body.classList.toggle("dark-mode");
-
-    if (document.body.classList.contains("dark-mode")) {
-        localStorage.setItem("theme", "dark");
-        themeToggle.textContent = "☀️";
-    } else {
-        localStorage.setItem("theme", "light");
-        themeToggle.textContent = "🌙";
+categoriesButton?.addEventListener("click", event => {
+    event.stopPropagation();
+    const open = categoriesButton.getAttribute("aria-expanded") === "true";
+    categoriesButton.setAttribute("aria-expanded", String(!open));
+    if (categoriesMenu) categoriesMenu.hidden = open;
+});
+document.addEventListener("click", event => {
+    if (!event.target.closest(".dropdown")) {
+        categoriesButton?.setAttribute("aria-expanded", "false");
+        if (categoriesMenu) categoriesMenu.hidden = true;
+    }
+});
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        categoriesButton?.setAttribute("aria-expanded", "false");
+        if (categoriesMenu) categoriesMenu.hidden = true;
+        searchResults?.classList.remove("active");
     }
 });
 
-document.addEventListener("DOMContentLoaded", () => {
-    const savedTheme = localStorage.getItem("theme");
+let articleNews = [];
+fetch("../../../noticias.json")
+    .then(response => response.ok ? response.json() : [])
+    .then(items => { articleNews = Array.isArray(items) ? items : []; })
+    .catch(() => { articleNews = []; });
 
-    if (savedTheme === "dark") {
-        document.body.classList.add("dark-mode");
+function normalizeArticleSearch(value) {
+    return String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+}
+function renderArticleSearch(items) {
+    if (!searchResults) return;
+    searchResults.classList.add("active");
+    if (!items.length) {
+        searchResults.innerHTML = '<div class="search-empty">Nenhuma notícia encontrada.</div>';
+        return;
     }
-
-    requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-            document.body.classList.add("theme-ready");
-        });
+    searchResults.innerHTML = items.slice(0, 8).map(item => {
+        const image = item.imagem ? '<img src="../../../' + item.imagem.replace(/^\\//, "") + '" alt="">' : "";
+        const href = "../../../" + String(item.url || "").replace(/^\\//, "");
+        const title = String(item.titulo || "Sem título").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]));
+        const category = String(item.categoria || "GERAL").replace(/[&<>"']/g, "");
+        return '<article class="search-result"><a class="search-result-link" href="' + href + '">' + image +
+            '<div><div class="search-result-category">' + category + '</div><h3>' + title + '</h3>' +
+            '<div class="search-result-date">' + (item.data || "") + '</div></div></a></article>';
+    }).join("");
+}
+searchInput?.addEventListener("input", () => {
+    const term = normalizeArticleSearch(searchInput.value.trim());
+    if (!term) { searchResults?.classList.remove("active"); return; }
+    const found = articleNews.filter(item => normalizeArticleSearch([
+        item.titulo, item.descricao, item.categoria, item.autor,
+        ...(Array.isArray(item.tags) ? item.tags : [])
+    ].join(" ")).includes(term));
+    renderArticleSearch(found);
+});
+document.addEventListener("click", event => {
+    if (!event.target.closest(".search-control")) searchResults?.classList.remove("active");
+});
+document.querySelectorAll("[data-categoria]").forEach(link => {
+    link.addEventListener("click", event => {
+        event.preventDefault();
+        if (searchInput) {
+            searchInput.value = link.dataset.categoria || "";
+            searchInput.dispatchEvent(new Event("input"));
+            searchInput.focus();
+        }
+        categoriesButton?.setAttribute("aria-expanded", "false");
+        if (categoriesMenu) categoriesMenu.hidden = true;
     });
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("theme-ready")));
 });
 
 // =========================================
