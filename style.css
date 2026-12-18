@@ -2867,7 +2867,7 @@ a.group-project.active {
 }
 
 
-/* Ajustes da pesquisa: lupa visível no desktop e busca centralizada no mobile */
+/* Ajustes da pesquisa: lupa visível no desktop e busca presa ao cabeçalho no mobile */
 @media (min-width: 651px) {
     .mobile-search-toggle {
         display: flex;
@@ -2889,15 +2889,15 @@ a.group-project.active {
 }
 @media (max-width: 650px) {
     .search-control.is-open {
-        position: fixed;
+        position: absolute;
         z-index: 5000;
-        top: 50%;
-        right: auto;
+        top: calc(100% + 8px);
+        right: 0;
         bottom: auto;
-        left: 50%;
-        width: calc(100vw - 32px);
-        max-width: 420px;
-        transform: translate(-50%, -50%);
+        left: auto;
+        width: min(calc(100vw - 24px), 360px);
+        max-width: none;
+        transform: none;
     }
     .search-control.is-open .search-box {
         width: 100%;
