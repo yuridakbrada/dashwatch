@@ -770,3 +770,80 @@ footer strong {
     .body { margin-top: 29px; font-size: 18px; line-height: 1.78; }
     .body p:first-child::first-letter { font-size: 57px; }
     blockquote { margin: 28px 0; padding: 20px 19px 20px 23px; font-size: 19px; }}
+
+/* =========================================
+   COMPATIBILIDADE EDITORIAL COM NOTÍCIAS ANTIGAS
+   Mantém recursos legados dentro do layout atual.
+========================================= */
+.image iframe {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.author-opinion {
+    max-width: 760px;
+    margin: 38px auto;
+    padding: 22px 24px;
+    border-left: 4px solid var(--accent);
+    background: var(--surface-soft);
+    border-radius: 0 8px 8px 0;
+}
+
+.opinion-header {
+    margin-bottom: 12px;
+    color: var(--accent);
+    font: 800 11px Arial, Helvetica, sans-serif;
+    letter-spacing: 1.2px;
+}
+
+.author-opinion p {
+    margin: 0;
+    color: var(--text);
+    font: 17px/1.7 Georgia, "Times New Roman", serif;
+}
+
+.opinion-author {
+    margin-top: 14px;
+    color: var(--muted);
+    font: 700 12px Arial, Helvetica, sans-serif;
+    text-align: right;
+}
+
+.related {
+    max-width: 760px;
+    margin: 42px auto 0;
+    padding-top: 18px;
+    border-top: 2px solid var(--border);
+}
+
+.related h2 {
+    margin: 0 0 12px;
+    font: 700 23px Georgia, "Times New Roman", serif;
+}
+
+.related a {
+    display: block;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font: 700 16px/1.45 Georgia, "Times New Roman", serif;
+    text-decoration: none;
+}
+
+.related a:hover {
+    color: var(--accent);
+}
+
+@media (max-width: 700px) {
+    .author-opinion {
+        padding: 18px;
+    }
+
+    .author-opinion p {
+        font-size: 16px;
+    }
+}
