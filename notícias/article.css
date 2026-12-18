@@ -855,3 +855,38 @@ footer strong {
 .share-button span { color:var(--accent); font-size:17px; line-height:1; }
 .share-button:hover { border-color:var(--accent); transform:translateY(-1px); }
 .share-button:focus-visible { outline:3px solid rgba(199,25,32,.35); outline-offset:3px; }
+
+
+/* Compartilhamento por plataforma */
+.article-share {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 18px 0 -10px;
+}
+.article-share .share-button {
+    min-height: 38px;
+    padding: 9px 13px;
+    border-radius: 8px;
+}
+.article-share .share-whatsapp {
+    border-color: rgba(37, 211, 102, .45);
+}
+.article-share .share-whatsapp:hover {
+    border-color: #25d366;
+}
+.article-share .share-discord {
+    border-color: rgba(88, 101, 242, .45);
+}
+.article-share .share-discord:hover {
+    border-color: #5865f2;
+}
+@media (max-width: 480px) {
+    .article-share {
+        justify-content: flex-start;
+    }
+    .article-share .share-button {
+        flex: 1 1 auto;
+    }
+}
