@@ -259,8 +259,8 @@ window.OneSignalDeferred = window.OneSignalDeferred || [];
 OneSignalDeferred.push(async function(OneSignal) {
   await OneSignal.init({
     appId: "c0e9507b-bb6b-410f-84c3-4b2d24dc207e",
-    serviceWorkerPath: "../../../push/onesignal/OneSignalSDKWorker.js",
-    serviceWorkerParam: { scope: "../../../push/onesignal/" },
+    serviceWorkerPath: "/push/onesignal/OneSignalSDKWorker.js",
+    serviceWorkerParam: { scope: "/push/onesignal/" },
     notifyButton: { enable: false }
   });
   const button = document.getElementById("ativar-notificacoes");
@@ -273,7 +273,7 @@ OneSignalDeferred.push(async function(OneSignal) {
 <main><article><a class="back" href="../../../index.html">← VOLTAR PARA O PORTAL</a><br><div class="category">\${category}</div><h1>\${title}</h1><p class="subtitle">\${description}</p>
 <div class="info"><span>Publicado em \${formattedDate}</span><span class="dot">•</span><span>Por <strong>\${author}</strong></span></div>
 \${cover}<div class="body">\${body}</div>\${sources}</article></main>
-<footer><strong>DashWatch</strong><br>Notícias de Geometry Dash · \${dateParts[0]}</footer><button id="theme-toggle" aria-label="Alternar tema">🌙</button><script src="../../../news.js"></script></body></html>\`;
+<footer><strong>DashWatch</strong><br>Notícias de Geometry Dash · \${dateParts[0]}</footer><script src="../../../news.js"></script></body></html>\`;
 }
 
 function validArticleInput(article: any): string | null {
