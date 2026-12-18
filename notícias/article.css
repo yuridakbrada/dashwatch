@@ -769,19 +769,4 @@ footer strong {
     .image { border-radius: 9px; }
     .body { margin-top: 29px; font-size: 18px; line-height: 1.78; }
     .body p:first-child::first-letter { font-size: 57px; }
-    blockquote { margin: 28px 0; padding: 20px 19px 20px 23px; font-size: 19px; }
-    #theme-toggle { right: 15px; bottom: 15px; }
-}
-
-
-
-
-.site-header > .main-nav {
-    display: block;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    overflow: visible;
-}
-
-
+    blockquote { margin: 28px 0; padding: 20px 19px 20px 23px; font-size: 19px; }}
