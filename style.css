@@ -2761,3 +2761,107 @@ a.group-project.active {
         scroll-margin-top: 16px;
     }
 }
+
+
+/* Cabeçalho mobile compacto: marca e ações em uma única linha */
+@media (max-width: 650px) {
+    .header-inner {
+        position: relative;
+        flex-wrap: nowrap;
+        min-height: 62px;
+        gap: 8px;
+        padding: 10px 12px;
+    }
+    .brand-block {
+        flex: 0 1 auto;
+        min-width: 0;
+    }
+    .brand-block .logo {
+        white-space: nowrap;
+        font-size: clamp(21px, 6vw, 28px);
+        letter-spacing: -1.5px;
+    }
+    .masthead-tagline { display: none; }
+    .header-actions {
+        width: auto;
+        flex: 0 0 auto;
+        margin-left: auto;
+        gap: 8px;
+    }
+    .search-control {
+        position: relative;
+        z-index: 1100;
+        width: 34px;
+        flex: 0 0 34px;
+    }
+    .search-box {
+        width: 34px;
+        height: 34px;
+        justify-content: center;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+    }
+    .mobile-search-toggle {
+        display: flex;
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--text);
+        cursor: pointer;
+    }
+    .mobile-search-toggle img {
+        width: 19px;
+        height: 19px;
+    }
+    #search-input { display: none; }
+    .search-control.is-open {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        left: auto;
+        width: min( calc(100vw - 24px), 360px );
+        flex: none;
+    }
+    .search-control.is-open .search-box {
+        width: 100%;
+        height: 40px;
+        justify-content: flex-start;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--background);
+        box-shadow: 0 5px 18px rgba(0,0,0,.12);
+    }
+    .search-control.is-open #search-input {
+        display: block;
+        min-width: 0;
+        flex: 1;
+    }
+    .search-control.is-open .search-results {
+        width: 100%;
+        left: auto;
+        right: 0;
+    }
+    #theme-toggle, #ativar-notificacoes {
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+    }
+    #apoia-se {
+        width: 34px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 34px;
+    }
+}
+@media (min-width: 651px) {
+    .mobile-search-toggle { display: none; }
+}
