@@ -847,3 +847,11 @@ footer strong {
         font-size: 16px;
     }
 }
+
+
+/* Botão de compartilhamento nativo */
+.article-share { display:flex; justify-content:flex-end; margin:18px 0 -10px; }
+.share-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:9px 15px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); font:700 12px/1 Arial,Helvetica,sans-serif; cursor:pointer; transition:border-color .2s ease,background .2s ease,transform .2s ease; }
+.share-button span { color:var(--accent); font-size:17px; line-height:1; }
+.share-button:hover { border-color:var(--accent); transform:translateY(-1px); }
+.share-button:focus-visible { outline:3px solid rgba(199,25,32,.35); outline-offset:3px; }
