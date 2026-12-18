@@ -1114,3 +1114,12 @@ body.dark-mode .header-support-link .support-svg-icon { filter: brightness(0) in
     .nav-inner { padding: 0 10px; overflow-x: auto; }
     .main-nav a, .dropdown-button { padding: 12px 10px; font-size: 9px; }
 }
+
+/* Neutraliza as regras genéricas de nav usadas no layout antigo do artigo. */
+.site-header > .main-nav {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+}
