@@ -2,7 +2,14 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://dashwatch.news/</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://dashwatch.news/not%C3%ADcias/2026/12/excalgd-alcanca-27-em-excalibur-e-estabelece-novo-recorde-durante-tentativa-de-verificacao.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/yuridakbrada/dashwatch/refs/heads/main/assets/noticias/excalgd-alcanca-27-em-excalibur-e-estabelece-novo-recorde-durante-tentativa-de-verificacao.mp4</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://dashwatch.news/not%C3%ADcias/2026/11/drama-gd-verifica-silent-hell-demon.html</loc>
