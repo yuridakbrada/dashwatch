@@ -266,7 +266,7 @@ document.querySelectorAll("[data-categoria]").forEach(link => {
         const title = document.querySelector("main article h1")?.textContent?.trim() || document.title;
         const url = window.location.href;
         const intro = "Leia esta notícia que eu encontrei aqui!";
-        const message = intro + "\\n\\n" + title + " — " + url;
+        const message = intro + "\n\n" + title + " — " + url;
 
         if (whatsappButton) {
             const whatsappURL = "https://wa.me/?text=" + encodeURIComponent(message);
@@ -291,7 +291,7 @@ document.querySelectorAll("[data-categoria]").forEach(link => {
             return;
         }
 
-        const shareData = { title, text: intro + "\\n\\n" + title, url };
+        const shareData = { title, text: intro + "\n\n" + title, url };
         try {
             if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
                 await navigator.share(shareData);
