@@ -1123,3 +1123,179 @@ body.dark-mode .header-support-link .support-svg-icon { filter: brightness(0) in
     border: 0;
     overflow: visible;
 }
+
+
+/* =========================================================
+   HEADER CANÔNICO — REGRAS ALINHADAS AO style.css DO INDEX
+========================================================= */
+.site-header {
+    position: relative;
+    z-index: 20;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    box-shadow: 0 8px 28px rgba(24,49,75,.045);
+}
+.site-header .header-top { border-bottom: 1px solid var(--border); }
+.site-header .header-inner {
+    width: 100%;
+    max-width: 1240px;
+    min-height: 96px;
+    margin: auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+.site-header .brand-block { display: flex; flex-direction: column; gap: 1px; flex: 0 0 auto; }
+.site-header .brand-block .logo {
+    color: var(--text);
+    text-decoration: none;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 37px;
+    font-weight: 800;
+    letter-spacing: -2.2px;
+    line-height: 1;
+}
+.site-header .logo span { color: var(--accent); }
+.site-header .masthead-tagline {
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 1.65px;
+    text-transform: uppercase;
+}
+.site-header .header-actions { display: flex; align-items: center; gap: 9px; }
+.site-header .search-control {
+    position: relative;
+    width: clamp(190px, 27vw, 340px);
+    flex: 0 1 340px;
+    z-index: 110;
+}
+.site-header .search-box {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg);
+}
+.site-header .search-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(199,25,32,.11);
+}
+.site-header #search-input {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 0 12px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font: 13px Arial, Helvetica, sans-serif;
+}
+.site-header #search-input::placeholder { color: var(--muted); }
+.site-header .header-svg-icon { display: block; width: 18px; height: 18px; object-fit: contain; }
+.site-header .search-svg-icon { flex: 0 0 18px; margin-left: 13px; opacity: .78; }
+.site-header #theme-toggle,
+.site-header #ativar-notificacoes,
+.site-header .header-support-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    box-sizing: border-box;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: none;
+    color: var(--text);
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .18s ease, border-color .18s ease, background .18s ease;
+}
+.site-header #theme-toggle:hover,
+.site-header #ativar-notificacoes:hover,
+.site-header .header-support-link:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    background: var(--surface-soft);
+    color: var(--accent);
+}
+.site-header .header-support-link { font-size: 17px; }
+.site-header .main-nav { display: block; margin: 0; padding: 0; border: 0; overflow: visible; background: var(--surface); }
+.site-header .nav-inner {
+    max-width: 1240px;
+    min-height: 48px;
+    margin: auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.site-header .main-nav a,
+.site-header .dropdown-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 17px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font: 800 10px Arial, Helvetica, sans-serif;
+    letter-spacing: 1px;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color .2s ease, background-color .2s ease;
+}
+.site-header .main-nav a:hover,
+.site-header .dropdown-button:hover,
+.site-header .dropdown-button[aria-expanded="true"] {
+    color: var(--accent);
+    background: rgba(199,25,32,.09);
+}
+.site-header .dropdown { position: relative; }
+.site-header .arrow-icon { display: block; width: 12px; height: 12px; object-fit: contain; transition: transform .2s ease; }
+.site-header .dropdown-button[aria-expanded="true"] .arrow-icon { transform: rotate(180deg); }
+.site-header .dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 210px;
+    padding: 7px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 18px 42px rgba(12,31,52,.16);
+    z-index: 130;
+}
+.site-header .dropdown-menu[hidden] { display: none; }
+.site-header .dropdown-menu a { display: block; padding: 12px 13px; border-radius: 7px; }
+.site-header .dropdown-menu a:hover { color: var(--accent); background: rgba(199,25,32,.09); }
+body.dark-mode .site-header .header-svg-icon { filter: invert(1); }
+@media (max-width: 900px) {
+    .site-header .header-inner { flex-wrap: wrap; row-gap: 10px; padding-top: 12px; padding-bottom: 12px; }
+    .site-header .header-actions { margin-left: auto; }
+}
+@media (max-width: 650px) {
+    .site-header .header-inner { min-height: 0; padding: 12px 14px; gap: 12px; }
+    .site-header .brand-block .logo { font-size: 29px; }
+    .site-header .masthead-tagline { font-size: 8px; letter-spacing: 1.2px; }
+    .site-header .header-actions { width: 100%; gap: 6px; }
+    .site-header .search-control { width: auto; flex: 1 1 auto; }
+    .site-header .search-box { height: 38px; }
+    .site-header #theme-toggle,
+    .site-header #ativar-notificacoes,
+    .site-header .header-support-link { flex: 0 0 34px; width: 34px; height: 34px; }
+    .site-header .header-svg-icon { width: 16px; height: 16px; }
+    .site-header .nav-inner { gap: 0; padding: 0 7px; }
+    .site-header .main-nav a,
+    .site-header .dropdown-button { padding: 13px 10px; font-size: 9px; }
+}
