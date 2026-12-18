@@ -68,22 +68,22 @@ function dwStorageSet(key, value) {
 
     document.querySelector("footer #theme-toggle")?.remove();
 
-    // Reutiliza a inicialização existente quando a página já carrega o SDK no HTML.
-    window.OneSignalDeferred = window.OneSignalDeferred || [];
-    window.OneSignalDeferred.push(async function(OneSignal) {
-        await OneSignal.init({
-            appId: "c0e9507b-bb6b-410f-84c3-4b2d24dc207e",
-            serviceWorkerPath: "/push/onesignal/OneSignalSDKWorker.js",
-            serviceWorkerParam: { scope: "/push/onesignal/" },
-            notifyButton: { enable: false }
-        });
-        const button = document.getElementById("ativar-notificacoes");
-        button?.addEventListener("click", async () => {
-            await OneSignal.Notifications.requestPermission();
-            await OneSignal.User.PushSubscription.optIn();
-        });
-    });
+    // Notícias novas já inicializam o SDK no próprio HTML; só inicializa aqui nas antigas.
     if (!document.querySelector('script[src*="OneSignalSDK.page.js"]')) {
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        window.OneSignalDeferred.push(async function(OneSignal) {
+            await OneSignal.init({
+                appId: "c0e9507b-bb6b-410f-84c3-4b2d24dc207e",
+                serviceWorkerPath: "/push/onesignal/OneSignalSDKWorker.js",
+                serviceWorkerParam: { scope: "/push/onesignal/" },
+                notifyButton: { enable: false }
+            });
+            const button = document.getElementById("ativar-notificacoes");
+            button?.addEventListener("click", async () => {
+                await OneSignal.Notifications.requestPermission();
+                await OneSignal.User.PushSubscription.optIn();
+            });
+        });
         const sdk = document.createElement("script");
         sdk.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";
         sdk.defer = true;
