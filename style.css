@@ -2592,3 +2592,71 @@ body.dark-mode .header-svg-icon { filter: invert(1); }
 .eyebrow {
     color: #fff;
 }
+
+
+/* =========================================
+   BARRA DE PROJETOS — GRUPO DASHWATCH
+========================================= */
+.group-bar {
+    width: 100%;
+    min-height: 38px;
+    background: #171717;
+    border-bottom: 2px solid var(--red);
+    color: #fff;
+}
+.group-bar-inner {
+    max-width: var(--max-width);
+    min-height: 38px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+}
+.group-brand {
+    flex: 0 0 auto;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.15px;
+    white-space: nowrap;
+}
+.group-brand strong { color: #fff; }
+.group-projects {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+.group-project {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 0 12px;
+    color: #c7c7c7;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    white-space: nowrap;
+}
+a.group-project {
+    color: #fff;
+    transition: background-color .2s ease, color .2s ease;
+}
+a.group-project:hover,
+a.group-project.active {
+    background: var(--red);
+    color: #fff;
+}
+@media (max-width: 600px) {
+    .group-bar-inner {
+        padding: 0 12px;
+        gap: 10px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .group-bar-inner::-webkit-scrollbar { display: none; }
+    .group-brand { font-size: 9px; letter-spacing: .7px; }
+    .group-project { padding: 0 9px; font-size: 8px; }
+}
