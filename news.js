@@ -287,7 +287,7 @@ document.querySelectorAll("[data-categoria]").forEach(link => {
                 }
             } catch (error) {
                 console.error("[DashWatch] Falha ao copiar para o Discord:", error);
-                window.prompt("Copie o título e o link para compartilhar no Discord:", message);
+                window.prompt("Copie a mensagem para compartilhar no Discord:", discordMessage);
             }
             return;
         }
