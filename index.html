@@ -90,7 +90,9 @@ OneSignalDeferred.push(async function(OneSignal) {
 
     <div class="search-control">
         <div class="search-box">
-            <img class="header-svg-icon search-svg-icon" src="assets/pesquisa.svg" alt="" aria-hidden="true">
+            <button class="mobile-search-toggle" id="mobile-search-toggle" type="button" aria-label="Abrir pesquisa" aria-expanded="false">
+                <img class="header-svg-icon search-svg-icon" src="assets/pesquisa.svg" alt="" aria-hidden="true">
+            </button>
             <input type="search" id="search-input" placeholder="Pesquisar notícias..." aria-label="Pesquisar notícias" autocomplete="off">
         </div>
         <div class="search-results" id="search-results" role="list" aria-live="polite"></div>
