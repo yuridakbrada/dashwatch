@@ -1,7 +1,7 @@
 /* Atualiza páginas antigas para o cabeçalho atual da página inicial. */
 const legacyHeader = document.querySelector("header:not(.site-header)");
 if (legacyHeader) {
-    legacyHeader.outerHTML = \`
+    legacyHeader.outerHTML = `
 <header class="site-header">
   <div class="header-top"><div class="header-inner">
     <div class="brand-block">
@@ -34,7 +34,7 @@ if (legacyHeader) {
       </div>
     </div>
   </div></nav>
-</header>\`;
+</header>`;
     document.querySelector("footer #theme-toggle")?.remove();
 
     window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -104,7 +104,7 @@ fetch("../../../noticias.json")
     .catch(() => { articleNews = []; });
 
 function normalizeArticleSearch(value) {
-    return String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+    return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 function renderArticleSearch(items) {
     if (!searchResults) return;
@@ -114,8 +114,8 @@ function renderArticleSearch(items) {
         return;
     }
     searchResults.innerHTML = items.slice(0, 8).map(item => {
-        const image = item.imagem ? '<img src="../../../' + item.imagem.replace(/^\\//, "") + '" alt="">' : "";
-        const href = "../../../" + String(item.url || "").replace(/^\\//, "");
+        const image = item.imagem ? '<img src="../../../' + item.imagem.replace(/^\/+/, "") + '" alt="">' : "";
+        const href = "../../../" + String(item.url || "").replace(/^\/+/, "");
         const title = String(item.titulo || "Sem título").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]));
         const category = String(item.categoria || "GERAL").replace(/[&<>"']/g, "");
         return '<article class="search-result"><a class="search-result-link" href="' + href + '">' + image +
