@@ -231,6 +231,40 @@ document.querySelectorAll("[data-categoria]").forEach(link => {
     });
 });
 
+// Compartilhamento nativo: usa o menu do Windows e dos celulares.
+(function setupArticleSharing() {
+    function addShareButton() {
+        const article = document.querySelector("main article");
+        if (!article || article.querySelector("[data-share-article]")) return;
+        const firstMedia = article.querySelector(".image-wrapper");
+        if (!firstMedia) return;
+        const wrapper = document.createElement("div");
+        wrapper.className = "article-share";
+        wrapper.innerHTML = '<button class="share-button" type="button" data-share-article><span aria-hidden="true">↗</span> Compartilhar</button>';
+        firstMedia.parentNode.insertBefore(wrapper, firstMedia);
+    }
+    addShareButton();
+    document.addEventListener("click", async event => {
+        const button = event.target.closest("[data-share-article]");
+        if (!button) return;
+        const shareData = { title: document.querySelector("main article h1")?.textContent?.trim() || document.title, url: window.location.href };
+        try {
+            if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
+                await navigator.share(shareData);
+            } else if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(shareData.url);
+                const original = button.innerHTML;
+                button.textContent = "Link copiado!";
+                window.setTimeout(() => { button.innerHTML = original; }, 1800);
+            } else {
+                window.prompt("Copie o link da notícia:", shareData.url);
+            }
+        } catch (error) {
+            if (error?.name !== "AbortError") console.error("[DashWatch] Falha ao compartilhar:", error);
+        }
+    });
+})();
+
 document.addEventListener("DOMContentLoaded", () => {
     requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("theme-ready")));
 });
