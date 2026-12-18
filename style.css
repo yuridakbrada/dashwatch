@@ -2229,8 +2229,8 @@ body.dark-mode .header-svg-icon {
 ========================================================= */
 
 :root {
-    --red: #397fbd;
-    --red-dark: #28689f;
+    --red: #c71920;
+    --red-dark: #a9141a;
     --background: #f4f7fb;
     --surface: #ffffff;
     --surface-2: #eaf0f7;
@@ -2265,7 +2265,7 @@ body.dark-mode {
 
 a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
 button, input { font: inherit; }
-:focus-visible { outline: 3px solid rgba(57,127,189,.45); outline-offset: 3px; }
+:focus-visible { outline: 3px solid rgba(199,25,32,.45); outline-offset: 3px; }
 
 /* Cabeçalho e marca */
 .site-header {
@@ -2303,7 +2303,7 @@ button, input { font: inherit; }
 }
 .search-box:focus-within {
     border-color: var(--red);
-    box-shadow: 0 0 0 4px rgba(57,127,189,.11);
+    box-shadow: 0 0 0 4px rgba(199,25,32,.11);
 }
 #search-input { font-size: 13px; }
 #theme-toggle, #ativar-notificacoes, .header-support-link {
@@ -2335,7 +2335,7 @@ body.dark-mode .header-svg-icon { filter: invert(1); }
 }
 .main-nav a:hover, .dropdown-button:hover {
     color: var(--red);
-    background: rgba(57,127,189,.09);
+    background: rgba(199,25,32,.09);
 }
 .dropdown-menu {
     min-width: 210px;
@@ -2509,7 +2509,7 @@ body.dark-mode .header-svg-icon { filter: invert(1); }
 .footer-brand p { color: #a7b7c8; line-height: 1.7; }
 .footer-column h3 { color: #8fa5bb; letter-spacing: 1.3px; }
 .footer-column a { color: #d2deea; }
-.footer-column a:hover { color: #8cc5f4; }
+.footer-column a:hover { color: #ff777d; }
 .footer-bottom { border-color: rgba(255,255,255,.13); color: #8fa2b6; }
 
 /* Busca e avisos */
