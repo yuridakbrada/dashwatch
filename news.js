@@ -245,13 +245,13 @@ document.querySelectorAll("[data-categoria]").forEach(link => {
             firstMedia.parentNode.insertBefore(wrapper, firstMedia);
         }
         if (!wrapper.querySelector("[data-share-whatsapp]")) {
-            wrapper.insertAdjacentHTML("beforeend", '<button class="share-button share-whatsapp" type="button" data-share-whatsapp aria-label="Compartilhar no WhatsApp"><svg class="share-brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.52 3.48A11.86 11.86 0 0 0 12.08 0C5.5 0 .15 5.34.15 11.92c0 2.1.55 4.15 1.6 5.96L.05 24l6.28-1.65a11.9 11.9 0 0 0 5.74 1.46h.01c6.57 0 11.92-5.35 11.92-11.93 0-3.18-1.24-6.17-3.48-8.4ZM12.08 21.8a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.87 9.87 0 1 1 8.38 4.62Zm5.42-7.4c-.3-.15-1.77-.87-2.05-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.88-.78-1.48-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.48.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z"/></svg><span>WhatsApp</span></button>');
+            wrapper.insertAdjacentHTML("beforeend", '<button class="share-button share-whatsapp" type="button" data-share-whatsapp aria-label="Compartilhar no WhatsApp"><svg class="share-brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.52 3.48A11.86 11.86 0 0 0 12.08 0C5.5 0 .15 5.34.15 11.92c0 2.1.55 4.15 1.6 5.96L.05 24l6.28-1.65a11.9 11.9 0 0 0 5.74 1.46h.01c6.57 0 11.92-5.35 11.92-11.93 0-3.18-1.24-6.17-3.48-8.4ZM12.08 21.8a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.87 9.87 0 1 1 8.38 4.62Zm5.42-7.4c-.3-.15-1.77-.87-2.05-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.88-.78-1.48-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.48.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z"/></svg></button>');
         }
         if (!wrapper.querySelector("[data-share-discord]")) {
-            wrapper.insertAdjacentHTML("beforeend", '<button class="share-button share-discord" type="button" data-share-discord aria-label="Copiar notícia para compartilhar no Discord"><svg class="share-brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.73 5.02A19.4 19.4 0 0 0 14.9 3.5l-.6 1.22a18 18 0 0 0-4.6 0L9.1 3.5a19.3 19.3 0 0 0-4.83 1.52C1.2 9.5.37 13.88.78 18.2a19.5 19.5 0 0 0 5.93 3l1.28-2.08a12.7 12.7 0 0 1-2.02-.98l.5-.39c3.9 1.8 8.14 1.8 12 0l.51.39c-.65.39-1.33.72-2.03.98l1.28 2.08a19.4 19.4 0 0 0 5.94-3c.5-5.02-.86-9.36-4.44-13.18ZM8.8 15.7c-1.16 0-2.1-1.06-2.1-2.36s.92-2.36 2.1-2.36 2.12 1.07 2.1 2.36c0 1.3-.93 2.36-2.1 2.36Zm6.4 0c-1.16 0-2.1-1.06-2.1-2.36s.92-2.36 2.1-2.36 2.12 1.07 2.1 2.36c0 1.3-.92 2.36-2.1 2.36Z"/></svg><span>Discord</span></button>');
+            wrapper.insertAdjacentHTML("beforeend", '<button class="share-button share-discord" type="button" data-share-discord aria-label="Copiar notícia para compartilhar no Discord"><svg class="share-brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.73 5.02A19.4 19.4 0 0 0 14.9 3.5l-.6 1.22a18 18 0 0 0-4.6 0L9.1 3.5a19.3 19.3 0 0 0-4.83 1.52C1.2 9.5.37 13.88.78 18.2a19.5 19.5 0 0 0 5.93 3l1.28-2.08a12.7 12.7 0 0 1-2.02-.98l.5-.39c3.9 1.8 8.14 1.8 12 0l.51.39c-.65.39-1.33.72-2.03.98l1.28 2.08a19.4 19.4 0 0 0 5.94-3c.5-5.02-.86-9.36-4.44-13.18ZM8.8 15.7c-1.16 0-2.1-1.06-2.1-2.36s.92-2.36 2.1-2.36 2.12 1.07 2.1 2.36c0 1.3-.93 2.36-2.1 2.36Zm6.4 0c-1.16 0-2.1-1.06-2.1-2.36s.92-2.36 2.1-2.36 2.12 1.07 2.1 2.36c0 1.3-.92 2.36-2.1 2.36Z"/></svg></button>');
         }
         if (!wrapper.querySelector("[data-share-article]")) {
-            wrapper.insertAdjacentHTML("beforeend", '<button class="share-button share-native" type="button" data-share-article><svg class="share-brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7a3.3 3.3 0 0 0 0-1.39l7.05-4.11A3 3 0 1 0 15 5c0 .23.03.46.08.67L8.03 9.78a3 3 0 1 0 0 4.44l7.12 4.16c-.05.19-.07.4-.07.62a2.92 2.92 0 1 0 2.92-2.92Z"/></svg><span>Compartilhar</span></button>');
+            wrapper.insertAdjacentHTML("beforeend", '<button class="share-button share-native" type="button" data-share-article><svg class="share-brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7a3.3 3.3 0 0 0 0-1.39l7.05-4.11A3 3 0 1 0 15 5c0 .23.03.46.08.67L8.03 9.78a3 3 0 1 0 0 4.44l7.12 4.16c-.05.19-.07.4-.07.62a2.92 2.92 0 1 0 2.92-2.92Z"/></svg></button>');
         }
     }
 
@@ -266,7 +266,8 @@ document.querySelectorAll("[data-categoria]").forEach(link => {
         const title = document.querySelector("main article h1")?.textContent?.trim() || document.title;
         const url = window.location.href;
         const intro = "Leia esta notícia que eu encontrei aqui!";
-        const message = intro + "\n\n" + title + " — " + url;
+        const message = intro + "\n\n📰 " + title + "\n\n" + url;
+        const discordMessage = intro + "\n\n[📰 " + title + "](" + url + ")";
 
         if (whatsappButton) {
             const whatsappURL = "https://wa.me/?text=" + encodeURIComponent(message);
@@ -277,12 +278,12 @@ document.querySelectorAll("[data-categoria]").forEach(link => {
         if (discordButton) {
             try {
                 if (navigator.clipboard?.writeText) {
-                    await navigator.clipboard.writeText(message);
-                    const original = discordButton.textContent;
-                    discordButton.textContent = "Copiado!";
-                    window.setTimeout(() => { discordButton.textContent = original; }, 1800);
+                    await navigator.clipboard.writeText(discordMessage);
+                    const originalTitle = discordButton.title;
+                    discordButton.title = "Copiado!";
+                    window.setTimeout(() => { discordButton.title = originalTitle; }, 1800);
                 } else {
-                    window.prompt("Copie o título e o link para compartilhar no Discord:", message);
+                    window.prompt("Copie a mensagem para compartilhar no Discord:", discordMessage);
                 }
             } catch (error) {
                 console.error("[DashWatch] Falha ao copiar para o Discord:", error);
@@ -291,15 +292,15 @@ document.querySelectorAll("[data-categoria]").forEach(link => {
             return;
         }
 
-        const shareData = { title, text: intro + "\n\n" + title, url };
+        const shareData = { title, text: intro + "\n\n📰 " + title, url };
         try {
             if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
                 await navigator.share(shareData);
             } else if (navigator.clipboard?.writeText) {
                 await navigator.clipboard.writeText(message);
-                const original = nativeButton.innerHTML;
-                nativeButton.textContent = "Link copiado!";
-                window.setTimeout(() => { nativeButton.innerHTML = original; }, 1800);
+                const originalTitle = nativeButton.title;
+                nativeButton.title = "Link copiado!";
+                window.setTimeout(() => { nativeButton.title = originalTitle; }, 1800);
             } else {
                 window.prompt("Copie a mensagem para compartilhar:", message);
             }
