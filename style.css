@@ -2678,8 +2678,10 @@ a.group-project.active {
 .group-project-dashwatch:hover span,
 .group-project-dashwatch.active span { color: #e32636; }
 .group-project-quadros {
-    color: #3688ff;
+    color: #6aade4;
+    font-family: "Bauer Bodoni", "Bodoni MT", Didot, serif;
     font-size: 12px;
+    font-weight: 700;
     letter-spacing: .2px;
     text-transform: none;
 }
