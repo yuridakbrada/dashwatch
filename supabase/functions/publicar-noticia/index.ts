@@ -213,10 +213,9 @@ function buildArticle(article: any): string {
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} | DashWatch</title>
 <link rel="shortcut icon" href="../../../assets/dashwatch_favicon.png" type="image/x-icon"><link rel="stylesheet" href="../../article.css"><link rel="stylesheet" href="../../../style.css"></head>
 <body>
-<nav class="group-bar" aria-label="Projetos do Grupo DashWatch">
+<nav class="group-bar" aria-label="Projetos DashWatch">
   <div class="group-bar-inner">
-    <span class="group-brand">GRUPO</span>
-    <div class="group-projects">
+        <div class="group-projects">
       <a class="group-project group-project-dashwatch active" href="../../../" aria-current="page">Dash<span>Watch</span></a>
       <span class="group-project group-project-quadros" title="QUADROS. — revista em desenvolvimento">QUADROS.</span>
     </div>
