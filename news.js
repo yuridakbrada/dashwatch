@@ -1,3 +1,13 @@
+/* Acesso seguro ao armazenamento: evita que restrições do navegador interrompam o restante do script. */
+function dwStorageGet(key) {
+    try { return window.localStorage.getItem(key); }
+    catch (error) { console.warn("[DashWatch] Não foi possível ler o armazenamento local:", error); return null; }
+}
+function dwStorageSet(key, value) {
+    try { window.localStorage.setItem(key, value); return true; }
+    catch (error) { console.warn("[DashWatch] Não foi possível salvar no armazenamento local:", error); return false; }
+}
+
 /* Atualiza páginas antigas para o cabeçalho atual da página inicial. */
 const legacyHeader = document.querySelector("header:not(.site-header)");
 if (legacyHeader) {
@@ -70,10 +80,10 @@ function applyArticleTheme(theme) {
     if (icon) icon.src = "../../../assets/" + (dark ? "sol.svg" : "lua.svg");
     themeToggle?.setAttribute("aria-label", dark ? "Ativar tema claro" : "Ativar tema escuro");
 }
-applyArticleTheme(localStorage.getItem("theme") === "dark" ? "dark" : "light");
+applyArticleTheme(dwStorageGet("theme") === "dark" ? "dark" : "light");
 themeToggle?.addEventListener("click", () => {
     const next = document.body.classList.contains("dark-mode") ? "light" : "dark";
-    localStorage.setItem("theme", next);
+    dwStorageSet("theme", next);
     applyArticleTheme(next);
 });
 
@@ -157,7 +167,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // =========================================
 (function iniciarAjudaDeTraducao() {
     const idioma = (navigator.language || navigator.userLanguage || "pt-BR").toLowerCase();
-    const jaDispensou = localStorage.getItem("dashwatch-translation-dismissed") === "1";
+    const jaDispensou = dwStorageGet("dashwatch-translation-dismissed") === "1";
 
     // O portal já está em português: não há motivo para exibir o aviso.
     if (idioma.startsWith("pt") || jaDispensou) return;
@@ -183,7 +193,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const fecharAviso = () => aviso.remove();
 
     aviso.querySelector("[data-translate-dismiss]").addEventListener("click", () => {
-        localStorage.setItem("dashwatch-translation-dismissed", "1");
+        dwStorageSet("dashwatch-translation-dismissed", "1");
         fecharAviso();
     });
 
@@ -274,7 +284,7 @@ document.addEventListener("DOMContentLoaded", () => {
             abrirSelecaoDeNavegador();
         });
         overlay.querySelector("[data-translate-done]").addEventListener("click", () => {
-            localStorage.setItem("dashwatch-translation-dismissed", "1");
+            dwStorageSet("dashwatch-translation-dismissed", "1");
             overlay.remove();
         });
     }
