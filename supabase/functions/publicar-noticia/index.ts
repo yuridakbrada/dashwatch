@@ -280,7 +280,7 @@ OneSignalDeferred.push(async function(OneSignal) {
 </script>
 <main><article><a class="back" href="../../../index.html">← VOLTAR PARA O PORTAL</a><br><div class="category">${category}</div><h1>${title}</h1><p class="subtitle">${description}</p>
 <div class="info"><span>Publicado em ${formattedDate}</span><span class="dot">•</span><span>Por <strong>${author}</strong></span></div>
-${cover}<div class="body">${body}</div>${sources}</article></main>
+<div class="article-share"><button class="share-button" type="button" data-share-article><span aria-hidden="true">↗</span> Compartilhar</button></div>${cover}<div class="body">${body}</div>${sources}</article></main>
 <footer><strong>DashWatch</strong><br>Notícias de Geometry Dash · ${dateParts[0]}</footer><script src="../../../news.js"></script></body></html>`;
 }
 
