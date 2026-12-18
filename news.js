@@ -31,6 +31,28 @@ function dwStorageSet(key, value) {
         homeStyles.remove();
         document.head.appendChild(homeStyles);
     }
+    // Converte estruturas antigas para o mesmo esqueleto semântico usado nas notícias atuais.
+    const existingMain = document.querySelector("main");
+    let articleElement = document.querySelector("main > article") || document.querySelector("main article") || document.querySelector("article");
+    if (existingMain && !articleElement) {
+        const normalizedArticle = document.createElement("article");
+        while (existingMain.firstChild) normalizedArticle.appendChild(existingMain.firstChild);
+        existingMain.appendChild(normalizedArticle);
+        articleElement = normalizedArticle;
+    } else if (articleElement && !articleElement.closest("main")) {
+        const normalizedMain = document.createElement("main");
+        articleElement.parentNode.insertBefore(normalizedMain, articleElement);
+        normalizedMain.appendChild(articleElement);
+    }
+    document.querySelectorAll(".article-body").forEach(element => {
+        element.classList.remove("article-body");
+        element.classList.add("body");
+    });
+    document.querySelectorAll(".article-image").forEach(element => {
+        element.classList.remove("article-image");
+        element.classList.add("image");
+    });
+
     if (!document.querySelector(".group-bar")) {
         const groupBar = document.createElement("nav");
         groupBar.className = "group-bar";
