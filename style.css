@@ -2660,3 +2660,26 @@ a.group-project.active {
     .group-brand { font-size: 9px; letter-spacing: .7px; }
     .group-project { padding: 0 9px; font-size: 8px; }
 }
+
+
+/* Identidade dos projetos na barra do Grupo DashWatch */
+.group-project-dashwatch {
+    color: #fff;
+    font-size: 12px;
+    letter-spacing: .2px;
+    text-transform: none;
+}
+.group-project-dashwatch span { color: #e32636; }
+.group-project-dashwatch:hover,
+.group-project-dashwatch.active {
+    background: transparent;
+    color: #fff;
+}
+.group-project-dashwatch:hover span,
+.group-project-dashwatch.active span { color: #e32636; }
+.group-project-quadros {
+    color: #3688ff;
+    font-size: 12px;
+    letter-spacing: .2px;
+    text-transform: none;
+}
