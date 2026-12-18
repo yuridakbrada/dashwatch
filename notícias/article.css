@@ -722,3 +722,275 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* =========================================================
+   DASHWATCH 2026 — IDENTIDADE VISUAL DA PÁGINA INICIAL
+   Aplicada às páginas individuais das notícias.
+========================================================= */
+
+:root {
+    --accent: #c71920;
+    --accent-dark: #a9141a;
+    --bg: #f5f5f5;
+    --surface: #ffffff;
+    --surface-soft: #eeeeee;
+    --text: #242424;
+    --muted: #707070;
+    --border: #dddddd;
+    --shadow: 0 12px 35px rgba(0, 0, 0, .07);
+    --content: 900px;
+}
+
+body {
+    background:
+        radial-gradient(ellipse at 50% -18rem, rgba(199,25,32,.07), transparent 42rem),
+        var(--bg);
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.55;
+}
+
+body.dark-mode {
+    --bg: #151515;
+    --surface: #202020;
+    --surface-soft: #292929;
+    --text: #f2f2f2;
+    --muted: #b0b0b0;
+    --border: #414141;
+    --shadow: 0 15px 40px rgba(0,0,0,.35);
+    background:
+        radial-gradient(ellipse at 50% -18rem, rgba(199,25,32,.09), transparent 42rem),
+        var(--bg);
+}
+
+header {
+    position: relative;
+    z-index: 20;
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 8px 28px rgba(0,0,0,.045);
+}
+
+.header-inner {
+    max-width: 1240px;
+    padding: 22px 24px 0;
+}
+
+.brand-row {
+    min-height: 56px;
+    justify-content: flex-start;
+}
+
+.logo {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 37px;
+    font-weight: 800;
+    letter-spacing: -2.2px;
+    line-height: 1;
+}
+
+.logo span { color: var(--accent); }
+
+nav {
+    gap: 5px;
+    margin-top: 18px;
+    padding: 8px 0 10px;
+    border-top: 1px solid var(--border);
+}
+
+nav a {
+    padding: 12px 15px;
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    transition: color .2s ease, background-color .2s ease;
+}
+
+nav a:hover {
+    color: var(--accent);
+    background: rgba(199,25,32,.09);
+}
+
+main {
+    padding: 42px 20px 84px;
+}
+
+article {
+    max-width: 900px;
+}
+
+.back {
+    margin-bottom: 28px;
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.category {
+    margin-bottom: 12px;
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+h1 {
+    max-width: 850px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(36px, 5.2vw, 58px);
+    line-height: 1.04;
+    letter-spacing: -1.7px;
+}
+
+.subtitle {
+    max-width: 780px;
+    margin: 18px 0 18px;
+    color: var(--muted);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(18px, 2.2vw, 21px);
+    line-height: 1.5;
+}
+
+.info {
+    gap: 10px;
+    padding: 15px 0;
+    border-color: var(--border);
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.info strong { color: var(--text); }
+.dot { color: var(--accent); }
+
+.image-wrapper { margin-top: 28px; }
+
+.image {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--surface-soft);
+    box-shadow: var(--shadow);
+}
+
+.image img,
+.image video {
+    transition: transform .55s cubic-bezier(.2,.7,.2,1);
+}
+
+.image:hover img { transform: scale(1.02); }
+
+.caption {
+    margin-top: 9px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.body {
+    max-width: 760px;
+    margin: 38px auto 0;
+    color: var(--text);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 19px;
+    line-height: 1.85;
+}
+
+.body p { margin-bottom: 25px; }
+
+.body p:first-child::first-letter {
+    color: var(--accent);
+}
+
+.body h2 {
+    margin: 42px 0 16px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 29px;
+    line-height: 1.15;
+    letter-spacing: -.5px;
+}
+
+blockquote {
+    border-left: 4px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 5px 20px rgba(0,0,0,.035);
+}
+
+blockquote::before { color: var(--accent); }
+
+.highlight {
+    border: 1px solid rgba(199,25,32,.18);
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(199,25,32,.09), rgba(199,25,32,.025));
+}
+
+.highlight strong { color: var(--accent); }
+
+.source {
+    max-width: 760px;
+    border-color: var(--border);
+    color: var(--muted);
+}
+
+.source strong { color: var(--text); }
+
+footer {
+    border-top: 3px solid var(--accent);
+    background: #191919;
+    color: #b5b5b5;
+    padding: 42px 20px;
+}
+
+footer strong {
+    color: #fff;
+    font-size: 22px;
+}
+
+#theme-toggle {
+    right: 22px;
+    bottom: 22px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 8px 25px rgba(0,0,0,.12);
+}
+
+#theme-toggle:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+:focus-visible {
+    outline: 3px solid rgba(199,25,32,.45);
+    outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+    .header-inner { padding: 18px 16px 0; }
+    .brand-row { min-height: 42px; }
+    .logo { font-size: 29px; }
+    nav {
+        gap: 0;
+        margin-top: 15px;
+        padding: 8px 0;
+    }
+    nav a { padding: 11px 10px; font-size: 9px; }
+    main { padding: 30px 16px 60px; }
+    .back { margin-bottom: 23px; }
+    h1 { font-size: clamp(32px, 8vw, 40px); letter-spacing: -1px; }
+    .subtitle { margin: 14px 0 16px; font-size: 18px; }
+    .info { gap: 7px; font-size: 10px; }
+    .image-wrapper { margin-top: 22px; }
+    .image { border-radius: 9px; }
+    .body { margin-top: 29px; font-size: 18px; line-height: 1.78; }
+    .body p:first-child::first-letter { font-size: 57px; }
+    blockquote { margin: 28px 0; padding: 20px 19px 20px 23px; font-size: 19px; }
+    #theme-toggle { right: 15px; bottom: 15px; }
+}
+
