@@ -31,6 +31,23 @@ function dwStorageSet(key, value) {
         homeStyles.remove();
         document.head.appendChild(homeStyles);
     }
+    if (!document.querySelector(".group-bar")) {
+        const groupBar = document.createElement("nav");
+        groupBar.className = "group-bar";
+        groupBar.setAttribute("aria-label", "Projetos do Grupo DashWatch");
+        groupBar.innerHTML = `
+            <div class="group-bar-inner">
+                <a class="group-brand" href="../../../" aria-label="Grupo DashWatch — início">GRUPO <strong>DASHWATCH</strong></a>
+                <div class="group-projects">
+                    <a class="group-project active" href="../../../" aria-current="page">NEWS</a>
+                    <span class="group-project" title="Projeto em desenvolvimento">TV</span>
+                    <span class="group-project" title="Projeto em desenvolvimento">RÁDIO</span>
+                    <span class="group-project" title="Projeto em desenvolvimento">QUADROS.</span>
+                </div>
+            </div>`;
+        document.body.insertBefore(groupBar, document.body.firstChild);
+    }
+
     const oldHeader = document.querySelector("header");
     if (oldHeader) {
         oldHeader.outerHTML = `
