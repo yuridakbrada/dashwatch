@@ -196,7 +196,8 @@ fetch("../../../noticias.json")
                     day: "numeric", month: "long", year: "numeric"
                 }).format(date);
                 published.textContent = "Publicado em " + formatted +
-                    (currentArticle.hora ? " às " + currentArticle.hora : "");
+                    (currentArticle.hora ? " às " + currentArticle.hora : "") +
+                    (currentArticle.editado ? " (editado)" : "");
             }
         }
         const authorStrong = document.querySelector(".info strong");
