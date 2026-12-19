@@ -25,6 +25,9 @@
   </style>
 </head>
 <body>
+  <script>
+    document.body.classList.toggle("dark-mode", localStorage.getItem("theme") === "dark");
+  </script>
   <main class="author-page">
     <a class="author-back" href="../">← VOLTAR AO DASHWATCH</a>
     <header class="author-heading">
