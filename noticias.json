@@ -78,7 +78,6 @@
       "DaftHusky",
       "Nine Circles"
     ],
-    "destaque": 3,
     "autorNome": "Yuri Gabriel"
   },
   {
@@ -94,7 +93,8 @@
       "Geometry Dash. insxne97",
       "Aposentadoria"
     ],
-    "autorNome": "Yuri Gabriel"
+    "autorNome": "Yuri Gabriel",
+    "destaque": 3
   },
   {
     "titulo": "ExcalGD alcança 27% em EXCALIBUR e estabelece novo recorde durante tentativa de verificação",
