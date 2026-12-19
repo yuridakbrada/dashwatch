@@ -13,7 +13,8 @@
       "Geometry Dash",
       "Doggie",
       "Kyouki"
-    ]
+    ],
+    "destaque": 2
   },
   {
     "titulo": "Seregiusz alcança 80% em WarCora e estabelece novo recorde mundial",
@@ -128,8 +129,7 @@
       "ExcalGD",
       "EXCALIBUR"
     ],
-    "autorNome": "Yuri Gabriel",
-    "destaque": 2
+    "autorNome": "Yuri Gabriel"
   },
   {
     "titulo": "Drama GD verifica Silent Hell Demon",
