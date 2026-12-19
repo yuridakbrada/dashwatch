@@ -707,3 +707,18 @@ document.addEventListener("keydown", event => {
 })();
 
 }
+
+
+// Animação dos atalhos inferiores (Destaque e Recentes)
+document.querySelectorAll(".mobile-bottom-nav .mobile-nav-link").forEach(link => {
+    link.addEventListener("click", () => {
+        link.classList.remove("is-animating");
+        // Reinicia a animação mesmo quando o usuário clica repetidamente.
+        void link.offsetWidth;
+        link.classList.add("is-animating");
+    });
+
+    link.addEventListener("animationend", () => {
+        link.classList.remove("is-animating");
+    });
+});
