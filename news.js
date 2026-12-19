@@ -290,7 +290,7 @@ function inserirTop50Pointercrate() {
                 if (!faixa.isConnected) return;
                 const delta = time - lastTime;
                 lastTime = time;
-                position -= delta * 0.04;
+                position -= delta * 0.08;
                 if (position < -loopWidth) position = 0;
                 track.style.transform = "translateX(" + position + "px)";
                 requestAnimationFrame(animate);
