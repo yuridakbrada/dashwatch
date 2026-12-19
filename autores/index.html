@@ -14,6 +14,10 @@
     .author-kicker{color:var(--red);font-size:11px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
     .author-heading h1{margin:9px 0;font-family:Georgia,serif;font-size:clamp(32px,6vw,52px);overflow-wrap:anywhere}
     .author-count{color:var(--muted);font-size:14px}
+    .author-profile{display:flex;align-items:center;gap:18px;margin:18px 0 4px}
+    .author-photo{width:88px;height:88px;flex:0 0 88px;object-fit:cover;border-radius:50%;border:2px solid var(--border)}
+    .author-bio{margin:0;color:var(--muted);font-size:14px;line-height:1.65;white-space:pre-wrap}
+    @media(max-width:520px){.author-profile{align-items:flex-start;gap:13px}.author-photo{width:68px;height:68px;flex-basis:68px}}
     .author-news{display:grid;gap:14px}
     .author-news-card{padding:20px;border:1px solid var(--border);border-radius:10px;background:var(--surface);transition:transform .2s ease,border-color .2s ease}
     .author-news-card:hover{transform:translateY(-2px);border-color:var(--red)}
@@ -33,6 +37,7 @@
     <header class="author-heading">
       <div class="author-kicker">Autor</div>
       <h1 id="author-name">Carregando...</h1>
+      <div class="author-profile"><img id="author-photo" class="author-photo" alt="" hidden><p id="author-bio" class="author-bio"></p></div>
       <div class="author-count" id="author-count" aria-live="polite"></div>
     </header>
     <section class="author-news" id="author-news" aria-label="Notícias publicadas pelo autor">
@@ -45,6 +50,8 @@
     const name = document.getElementById("author-name");
     const count = document.getElementById("author-count");
     const list = document.getElementById("author-news");
+    const photo = document.getElementById("author-photo");
+    const bio = document.getElementById("author-bio");
     const normalize = value => String(value || "").trim().toLocaleLowerCase("pt-BR");
 
     function formatDate(item) {
@@ -62,14 +69,24 @@
       count.textContent = "Não foi possível identificar o autor solicitado.";
       list.innerHTML = '<p class="author-empty">Acesse esta página pelo nome de um autor em uma notícia.</p>';
     } else {
-      name.textContent = author;
-      document.title = "Notícias de " + author + " | DashWatch";
-      fetch("../noticias.json")
-        .then(response => {
+      Promise.all([
+        fetch("../noticias.json").then(response => {
           if (!response.ok) throw new Error("Falha ao carregar o catálogo.");
           return response.json();
-        })
-        .then(items => {
+        }),
+        fetch("../autores.json").then(response => response.ok ? response.json() : []).catch(() => [])
+      ])
+        .then(([items, authors]) => {
+          const profile = (Array.isArray(authors) ? authors : [])
+            .find(item => normalize(item.nickname) === normalize(author));
+          name.textContent = profile?.nome || author;
+          document.title = "Notícias de " + (profile?.nome || author) + " | DashWatch";
+          bio.textContent = profile?.bio || "";
+          const photoURL = String(profile?.foto || "");
+          if (/^https:\/\//i.test(photoURL)) {
+            photo.src = photoURL;
+            photo.hidden = false;
+          }
           const articles = (Array.isArray(items) ? items : [])
             .filter(item => normalize(item.autor) === normalize(author))
             .sort((a, b) => (String(b.data || "") + " " + String(b.hora || "")).localeCompare(String(a.data || "") + " " + String(a.hora || "")));
@@ -104,6 +121,6 @@
           list.innerHTML = '<p class="author-empty">O catálogo de notícias está indisponível no momento.</p>';
         });
     }
-  </script>
+  </script>>
 </body>
 </html>
