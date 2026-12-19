@@ -12,7 +12,7 @@
     .author-back{display:inline-block;margin-bottom:28px;color:var(--red);font-weight:800;text-decoration:none;font-size:13px}
     .author-heading{padding:0 0 24px;border-bottom:1px solid var(--border);margin-bottom:26px}
     .author-kicker{color:var(--red);font-size:11px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
-    .author-heading h1{margin:9px 0;font-family:Georgia,serif;font-size:clamp(32px,6vw,52px);overflow-wrap:anywhere}
+    .author-details{min-width:0;flex:1}.author-heading h1{margin:9px 0;font-family:Georgia,serif;font-size:clamp(32px,6vw,52px);overflow-wrap:anywhere}
     .author-count{color:var(--muted);font-size:14px}
     .author-profile{display:flex;align-items:center;gap:18px;margin:18px 0 4px}
     .author-photo{width:88px;height:88px;flex:0 0 88px;object-fit:cover;border-radius:50%;border:2px solid var(--border)}
@@ -36,8 +36,13 @@
     <a class="author-back" href="../">← VOLTAR AO DASHWATCH</a>
     <header class="author-heading">
       <div class="author-kicker">Autor</div>
-      <h1 id="author-name">Carregando...</h1>
-      <div class="author-profile"><img id="author-photo" class="author-photo" alt="" hidden><p id="author-bio" class="author-bio"></p></div>
+      <div class="author-profile">
+        <img id="author-photo" class="author-photo" alt="" hidden>
+        <div class="author-details">
+          <h1 id="author-name">Carregando...</h1>
+          <p id="author-bio" class="author-bio"></p>
+        </div>
+      </div>
       <div class="author-count" id="author-count" aria-live="polite"></div>
     </header>
     <section class="author-news" id="author-news" aria-label="Notícias publicadas pelo autor">
