@@ -187,6 +187,18 @@ fetch("../../../noticias.json")
         articleNews = Array.isArray(items) ? items : [];
         const currentPath = decodeURIComponent(window.location.pathname).split("/").filter(Boolean).join("/");
         const currentArticle = articleNews.find(item => String(item.url || "").split("/").filter(Boolean).join("/") === currentPath);
+        if (currentArticle) {
+            const published = document.querySelector(".info span:first-child");
+            if (published && currentArticle.data) {
+                const [year, month, day] = currentArticle.data.split("-").map(Number);
+                const date = new Date(year, month - 1, day);
+                const formatted = new Intl.DateTimeFormat("pt-BR", {
+                    day: "numeric", month: "long", year: "numeric"
+                }).format(date);
+                published.textContent = "Publicado em " + formatted +
+                    (currentArticle.hora ? " às " + currentArticle.hora : "");
+            }
+        }
         const authorStrong = document.querySelector(".info strong");
         if (currentArticle?.autor && authorStrong && !authorStrong.closest("a")) {
             const authorLink = document.createElement("a");
