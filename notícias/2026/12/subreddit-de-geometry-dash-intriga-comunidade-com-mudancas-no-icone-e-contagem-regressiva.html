@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Subreddit de Geometry Dash intriga comunidade com mudanças no ícone e contagem regressiva | DashWatch</title>
+<link rel="shortcut icon" href="../../../assets/dashwatch_favicon.png" type="image/x-icon"><link rel="stylesheet" href="../../article.css"><link rel="stylesheet" href="../../../style.css"></head>
+<body>
+<header class="site-header">
+  <div class="header-top">
+    <div class="header-inner">
+      <div class="brand-block">
+        <a href="/" class="logo" aria-label="DashWatch">
+                    DASH<span>WATCH</span>
+                </a>
+        <div class="masthead-tagline">Notícia em sua mão!</div>
+      </div>
+      <div class="header-actions">
+        <div class="search-control">
+          <div class="search-box">
+            <img class="header-svg-icon search-svg-icon" src="../../../assets/pesquisa.svg" alt="" aria-hidden="true">
+            <input type="search" id="search-input" placeholder="Pesquisar notícias..." aria-label="Pesquisar notícias" autocomplete="off">
+          </div>
+          <div class="search-results" id="search-results" role="list" aria-live="polite"></div>
+        </div>
+        <button id="theme-toggle" aria-label="Alternar tema" title="Alternar tema" type="button"><img class="header-svg-icon theme-svg-icon" src="../../../assets/lua.svg" alt="" aria-hidden="true"></button>
+        <button id="ativar-notificacoes" type="button" aria-label="Ativar notificações" title="Ativar notificações"><img class="header-svg-icon" src="../../../assets/sino.svg" alt="" aria-hidden="true"></button>
+        <a id="apoia-se" class="header-support-link" href="https://apoia.se/dashwatch" aria-label="Apoie o DashWatch" title="Apoia-se"><img class="header-svg-icon support-svg-icon" src="../../../assets/moedas.svg" alt="" aria-hidden="true"></a>
+      </div>
+    </div>
+  </div>
+  <nav class="main-nav">
+    <div class="nav-inner">
+      <a href="../../../index.html#destaque">DESTAQUE</a>
+      <div class="dropdown">
+        <button class="dropdown-button" id="categoriesButton" aria-expanded="false" aria-controls="categoriesMenu">
+          CATEGORIAS
+          <img class="arrow-icon" src="../../../assets/seta.svg" alt="" aria-hidden="true">
+        </button>
+        <div class="dropdown-menu" id="categoriesMenu" hidden>
+          <a href="../../../index.html#ultimas" data-categoria="Competição">COMPETIÇÃO</a>
+          <a href="../../../index.html#ultimas" data-categoria="Níveis">NÍVEIS</a>
+          <a href="../../../index.html#ultimas" data-categoria="Comunidade">COMUNIDADE</a>
+          <a href="../../../index.html#ultimas" data-categoria="Atualizações">ATUALIZAÇÕES</a>
+          <a href="../../../index.html#ultimas" data-categoria="Ferramentas">FERRAMENTAS</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async function(OneSignal) {
+  await OneSignal.init({
+    appId: "c0e9507b-bb6b-410f-84c3-4b2d24dc207e",
+    serviceWorkerPath: "/push/onesignal/OneSignalSDKWorker.js",
+    serviceWorkerParam: { scope: "/push/onesignal/" },
+    notifyButton: { enable: false }
+  });
+  const button = document.getElementById("ativar-notificacoes");
+  if (button) button.addEventListener("click", async () => {
+    await OneSignal.Notifications.requestPermission();
+    await OneSignal.User.PushSubscription.optIn();
+  });
+});
+</script>
+<main><article><a class="back" href="../../../index.html">← VOLTAR PARA O PORTAL</a><br><div class="category">Comunidade</div><h1>Subreddit de Geometry Dash intriga comunidade com mudanças no ícone e contagem regressiva</h1><p class="subtitle">O subreddit de Geometry Dash surpreendeu os usuários com uma contagem regressiva misteriosa e mudanças em seu ícone, levantando especulações sobre o que pode acontecer nas próximas horas.</p>
+<div class="info"><span>Publicado em 18 de dezembro de 2026</span><span class="dot">•</span><span>Por <strong>yuridakbrada</strong></span></div>
+<div class="image-wrapper"><div class="image"><img src="https://preview.redd.it/24-hours-remain-v0-ix24jlnrmc8i1.jpeg?auto=webp&amp;s=2d0110898ff18611c3f849e7232d12804968935e" alt="Subreddit de Geometry Dash intriga comunidade com mudanças no ícone e contagem regressiva"></div><div class="caption">Subreddit de Geometry Dash intriga comunidade com mudanças no ícone e contagem regressiva</div></div><div class="body"><p>O subreddit oficial de Geometry Dash, r/geometrydash, chamou a atenção dos usuários nesta sexta-feira (18), após uma sequência de acontecimentos misteriosos que movimentaram a comunidade.</p>
+<p>Uma das publicações, intitulada &quot;24 hours remain&quot;, deixou os usuários confusos sobre o que estaria prestes a acontecer. Entre os comentários, surgiram referências a uma possível exclusão do subreddit, embora alguns participantes demonstrassem não saber se a mensagem era uma brincadeira ou algo sério.</p>
+<p>Outra publicação, intitulada &quot;What happened to the sub icon&quot;, também ganhou destaque. O tópico, que ultrapassou 700 votos positivos, reúne diversas reações de usuários tentando entender as mudanças no ícone da comunidade. Entre as respostas, uma frase curta acabou dominando boa parte dos comentários: &quot;Hi&quot;.</p>
+<p>O acontecimento parece fazer parte de uma brincadeira envolvendo a comunidade e seus moderadores, mas ainda não há confirmação de um anúncio oficial sobre o significado da contagem regressiva.</p>
+<p>Por enquanto, resta acompanhar os próximos acontecimentos para descobrir o que está por trás desse mistério.</p></div><div class="source"><strong>Fontes:</strong><br>Reddit — r/geometrydash</div></article></main>
+<footer><strong>DashWatch</strong><br>Notícias de Geometry Dash · 2026</footer><script src="../../../news.js"></script></body></html>
