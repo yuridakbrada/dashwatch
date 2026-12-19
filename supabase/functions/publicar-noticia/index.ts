@@ -123,6 +123,33 @@ async function writeNews(news: any[], message: string) {
   await saveGitHubFile("noticias.json", JSON.stringify(news, null, 2) + "\n", message);
 }
 
+const AUTHORS_PATH = "autores.json";
+
+async function readAuthors(): Promise<any[]> {
+  const file = await getGitHubFile(AUTHORS_PATH);
+  if (!file?.content) return [{
+    user_id: USER_ID, nome: "yuridakbrada", nickname: "yuridakbrada", foto: "", bio: ""
+  }];
+  const parsed = JSON.parse(decodeBase64(file.content));
+  if (!Array.isArray(parsed)) throw new Error("O autores.json não contém uma lista válida.");
+  return parsed;
+}
+
+async function writeAuthors(authors: any[]) {
+  await saveGitHubFile(AUTHORS_PATH, JSON.stringify(authors, null, 2) + "\\n", "Atualiza perfis de autores");
+}
+
+function cleanAuthorProfile(input: any): any {
+  const nome = String(input?.nome ?? "").trim().slice(0, 80);
+  const nickname = slugify(String(input?.nickname ?? "").trim()).slice(0, 40);
+  const fotoRaw = String(input?.foto ?? "").trim();
+  const foto = fotoRaw ? safeURL(fotoRaw) : "";
+  const bio = String(input?.bio ?? "").trim().slice(0, 600);
+  if (!nome || !nickname) throw new Error("Preencha nome e nickname do autor.");
+  if (fotoRaw && !foto) throw new Error("A foto precisa ter um endereço HTTPS válido.");
+  return { nome, nickname, foto, bio };
+}
+
 function getYouTubeId(value: string): string {
   try {
     const url = new URL(value);
@@ -187,7 +214,7 @@ function renderSources(sources: any[]): string {
   return `<div class="source"><strong>Fontes:</strong><br>${items.join("<br>")}</div>`;
 }
 
-function buildArticle(article: any): string {
+function buildArticle(article: any, authorProfile: any): string {
   const title = escapeHTML(article.titulo);
   const description = escapeHTML(article.descricao);
   const category = escapeHTML(article.categoria);
@@ -196,12 +223,12 @@ function buildArticle(article: any): string {
   const coverPath = coverURL ? (coverURL.startsWith("https://") ? new URL(coverURL).pathname.toLowerCase() : coverURL.split("?")[0].toLowerCase()) : "";
   const isVideo = /\.(mp4|webm|ogg)$/.test(coverPath);
   const caption = escapeHTML(article.legenda ?? "");
-  const author = "yuridakbrada";
+  const author = escapeHTML(authorProfile?.nome ?? "yuridakbrada");
   const dateParts = String(article.data).split("-");
   const months = ["", "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   const formattedDate = dateParts.length === 3 ? `${dateParts[2]} de ${months[Number(dateParts[1])] ?? ""} de ${dateParts[0]}` : article.data;
   const formattedTime = /^\d{2}:\d{2}$/.test(String(article.hora ?? "")) ? String(article.hora) : "";
-  const authorSlug = encodeURIComponent(String(article.autor ?? author).trim());
+  const authorSlug = encodeURIComponent(String(authorProfile?.nickname ?? article.autor ?? "yuridakbrada").trim());
   const authorURL = `../../../autores/?autor=${authorSlug}`;
   const body = Array.isArray(article.corpo) ? article.corpo.map(renderBlock).join("\n") : "";
   const sources = renderSources(article.fontes ?? []);
@@ -318,19 +345,63 @@ Deno.serve(async (req: Request) => {
     });
     if (!userResponse.ok) return jsonResponse({ erro: "Sessão inválida." }, 401, headers);
     const user = await userResponse.json();
-    if (user.id !== USER_ID) return jsonResponse({ erro: "Você não tem permissão para administrar as notícias." }, 403, headers);
+    const request = await req.json();
+    const action = String(request.acao ?? "publicar");
+    const isOwner = user.id === USER_ID;
+    const authors = await readAuthors();
+    let profile = authors.find(item => item.user_id === user.id);
 
-    const article = await req.json();
-    const action = String(article.acao ?? "publicar");
+    if (isOwner && !profile) {
+      profile = { user_id: USER_ID, nome: "yuridakbrada", nickname: "yuridakbrada", foto: "", bio: "" };
+      authors.push(profile);
+      await writeAuthors(authors);
+    }
+
+    if (action === "perfil") {
+      return jsonResponse({
+        sucesso: true,
+        autorizado: Boolean(profile),
+        user_id: user.id,
+        perfil: profile ?? null,
+        is_owner: isOwner,
+        autores: isOwner ? authors : undefined
+      }, 200, headers);
+    }
+
+    if (action === "salvar_perfil") {
+      const targetId = isOwner ? String(request.user_id ?? user.id) : user.id;
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(targetId)) {
+        return jsonResponse({ erro: "ID de usuário inválido." }, 400, headers);
+      }
+      if (!isOwner && (!profile || targetId !== user.id)) {
+        return jsonResponse({ erro: "Você não tem permissão para alterar este perfil." }, 403, headers);
+      }
+      const clean = cleanAuthorProfile(request);
+      const duplicate = authors.find(item => item.nickname === clean.nickname && item.user_id !== targetId);
+      if (duplicate) return jsonResponse({ erro: "Este nickname já está em uso por outro autor." }, 409, headers);
+      const existing = authors.find(item => item.user_id === targetId);
+      if (!existing && !isOwner) return jsonResponse({ erro: "Este usuário ainda não foi autorizado pelo responsável." }, 403, headers);
+      const updated = { user_id: targetId, ...clean };
+      if (existing) Object.assign(existing, updated);
+      else authors.push(updated);
+      await writeAuthors(authors);
+      return jsonResponse({ sucesso: true, perfil: updated, autores: isOwner ? authors : undefined }, 200, headers);
+    }
+
+    if (!profile) {
+      return jsonResponse({ erro: "Sua conta ainda não foi autorizada. Envie o ID exibido no painel ao responsável pelo DashWatch." }, 403, headers);
+    }
 
     if (action === "listar") {
       const news = await readNews();
-      return jsonResponse({ sucesso: true, noticias: news }, 200, headers);
+      const visibleNews = isOwner ? news : news.filter(item => item.autor === profile.nickname);
+      return jsonResponse({ sucesso: true, noticias: visibleNews }, 200, headers);
     }
 
     if (action === "destaque") {
-      const path = validArticlePath(article.url);
-      const position = Number(article.destaque);
+      if (!isOwner) return jsonResponse({ erro: "Somente o administrador principal pode alterar os destaques." }, 403, headers);
+      const path = validArticlePath(request.url);
+      const position = Number(request.destaque);
       if (!path || !Number.isInteger(position) || position < 0 || position > 6) {
         return jsonResponse({ erro: "Notícia ou posição de destaque inválida." }, 400, headers);
       }
@@ -345,54 +416,57 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "editar") {
-      const path = validArticlePath(article.url);
+      const path = validArticlePath(request.url);
       if (!path) return jsonResponse({ erro: "Endereço da notícia inválido." }, 400, headers);
-      const validationError = validArticleInput(article);
+      const validationError = validArticleInput(request);
       if (validationError) return jsonResponse({ erro: validationError }, 400, headers);
       const news = await readNews();
       const entry = news.find(item => item.url === path);
       if (!entry) return jsonResponse({ erro: "Notícia não encontrada no catálogo." }, 404, headers);
+      if (!isOwner && entry.autor !== profile.nickname) return jsonResponse({ erro: "Você só pode editar notícias publicadas por sua conta." }, 403, headers);
       const existingArticle = await getGitHubFile(path);
       if (!existingArticle) return jsonResponse({ erro: "O arquivo HTML desta notícia não foi encontrado." }, 404, headers);
 
+      const articleAuthor = authors.find(item => item.nickname === entry.autor) ?? profile;
       const updatedEntry = {
         ...entry,
-        titulo: article.titulo.trim(),
-        descricao: article.descricao.trim(),
-        categoria: article.categoria.trim(),
-        autor: "yuridakbrada",
-        data: article.data,
-        hora: String(article.hora ?? ""),
-        imagem: catalogImage(article.imagem),
-        tags: Array.isArray(article.tags) ? article.tags : [],
+        titulo: request.titulo.trim(),
+        descricao: request.descricao.trim(),
+        categoria: request.categoria.trim(),
+        autor: entry.autor || articleAuthor.nickname,
+        autorNome: entry.autorNome || articleAuthor.nome,
+        data: request.data,
+        hora: String(request.hora ?? ""),
+        imagem: catalogImage(request.imagem),
+        tags: Array.isArray(request.tags) ? request.tags : [],
       };
-      const html = buildArticle(article);
-      await saveGitHubFile(path, html, `Edita notícia: ${article.titulo}`);
+      const html = buildArticle(request, articleAuthor);
+      await saveGitHubFile(path, html, `Edita notícia: ${request.titulo}`);
       Object.assign(entry, updatedEntry);
-      await writeNews(news, `Atualiza catálogo após edição: ${article.titulo}`);
+      await writeNews(news, `Atualiza catálogo após edição: ${request.titulo}`);
       return jsonResponse({ sucesso: true, mensagem: "Notícia atualizada com sucesso!", url: path }, 200, headers);
     }
 
     if (action !== "publicar") return jsonResponse({ erro: "Ação desconhecida." }, 400, headers);
-    const validationError = validArticleInput(article);
+    const validationError = validArticleInput(request);
     if (validationError) return jsonResponse({ erro: validationError }, 400, headers);
 
-    const slug = slugify(article.titulo);
+    const slug = slugify(request.titulo);
     if (!slug) return jsonResponse({ erro: "Não foi possível criar o endereço da notícia." }, 400, headers);
-    const [year, month] = article.data.split("-");
+    const [year, month] = request.data.split("-");
     const articlePath = `notícias/${year}/${month}/${slug}.html`;
     if (await getGitHubFile(articlePath)) return jsonResponse({ erro: "Já existe uma notícia com esse endereço. Altere o título." }, 409, headers);
 
     const news = await readNews();
     if (news.some(item => item.url === articlePath)) return jsonResponse({ erro: "Essa notícia já está cadastrada no noticias.json." }, 409, headers);
     const entry = {
-      titulo: article.titulo.trim(), descricao: article.descricao.trim(), categoria: article.categoria.trim(),
-      autor: "yuridakbrada", data: article.data, hora: String(article.hora ?? ""), url: articlePath,
-      imagem: catalogImage(article.imagem), tags: Array.isArray(article.tags) ? article.tags : [],
+      titulo: request.titulo.trim(), descricao: request.descricao.trim(), categoria: request.categoria.trim(),
+      autor: profile.nickname, autorNome: profile.nome, data: request.data, hora: String(request.hora ?? ""), url: articlePath,
+      imagem: catalogImage(request.imagem), tags: Array.isArray(request.tags) ? request.tags : [],
     };
-    await saveGitHubFile(articlePath, buildArticle(article), `Publica notícia: ${article.titulo}`);
+    await saveGitHubFile(articlePath, buildArticle(request, profile), `Publica notícia: ${request.titulo}`);
     news.unshift(entry);
-    await writeNews(news, `Atualiza noticias.json: ${article.titulo}`);
+    await writeNews(news, `Atualiza noticias.json: ${request.titulo}`);
     return jsonResponse({ sucesso: true, mensagem: "Notícia publicada com sucesso!", url: articlePath }, 200, headers);
   } catch (error) {
     console.error(error);
