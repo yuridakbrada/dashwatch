@@ -200,7 +200,7 @@ fetch("../../../noticias.json")
                     (currentArticle.editado ? " (editado)" : "");
             }
         }
-        // Top 50 da Pointercrate dentro das notícias da categoria Competição.
+        // Top 50 Rated+ dentro das notícias da categoria Competição.
         if (currentArticle && normalizeArticleSearch(currentArticle.categoria) === "competicao") {
             inserirTop50Pointercrate();
         }
@@ -228,7 +228,7 @@ function inserirTop50Pointercrate() {
     const faixa = document.createElement("section");
     faixa.className = "pointercrate-ranking";
     faixa.id = "pointercrate-ranking";
-    faixa.innerHTML = '<div class="pointercrate-ranking-heading"><h2>Top 50 da Pointercrate</h2><a href="https://pointercrate.com/demonlist/" target="_blank" rel="noopener noreferrer">VER DEMONLIST ↗</a></div><div class="pointercrate-marquee" aria-label="Top 50 da Pointercrate em movimento contínuo"><div class="pointercrate-track"></div></div>';
+    faixa.innerHTML = '<div class="pointercrate-ranking-heading"><h2>Top 50 Rated+</h2><a href="https://pointercrate.com/ratedplus/" target="_blank" rel="noopener noreferrer">VER RATED+ ↗</a></div><div class="pointercrate-marquee" aria-label="Top 50 Rated+ em movimento contínuo"><div class="pointercrate-track"></div></div>';
     category.insertAdjacentElement("beforebegin", faixa);
 
     fetch("../../../competicao/top50.json")
@@ -298,7 +298,7 @@ function inserirTop50Pointercrate() {
             requestAnimationFrame(animate);
         })
         .catch(error => {
-            console.error("[DashWatch] Não foi possível montar o Top 50 da Pointercrate:", error);
+            console.error("[DashWatch] Não foi possível montar o Top 50 Rated+:", error);
             faixa.remove();
         });
 }
