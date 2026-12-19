@@ -200,11 +200,15 @@ fetch("../../../noticias.json")
             }
         }
         const authorStrong = document.querySelector(".info strong");
-        if (currentArticle?.autor && authorStrong && !authorStrong.closest("a")) {
-            const authorLink = document.createElement("a");
+        if (currentArticle?.autor && authorStrong) {
+            authorStrong.textContent = currentArticle.autorNome || authorStrong.textContent || currentArticle.autor;
+            let authorLink = authorStrong.closest("a");
+            if (!authorLink) {
+                authorLink = document.createElement("a");
+                authorStrong.replaceWith(authorLink);
+                authorLink.appendChild(authorStrong);
+            }
             authorLink.href = "../../../autores/?autor=" + encodeURIComponent(currentArticle.autor);
-            authorLink.textContent = authorStrong.textContent || currentArticle.autor;
-            authorStrong.replaceWith(authorLink);
         }
     })
     .catch(() => { articleNews = []; });
