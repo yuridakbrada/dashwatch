@@ -400,6 +400,53 @@
       </button>
     </div>
 
+    <section id="access-panel" class="panel hidden">
+      <h2>Acesso pendente</h2>
+      <p>Esta conta ainda não foi autorizada a publicar no DashWatch. Envie o ID abaixo ao administrador principal para que ele cadastre seu perfil.</p>
+      <label for="current-user-id">Seu ID de usuário</label>
+      <input id="current-user-id" readonly>
+      <div id="access-status" class="status">Aguardando autorização.</div>
+    </section>
+
+    <section id="profile-panel" class="panel hidden">
+      <h2>Meu perfil de autor</h2>
+      <p>Estas informações aparecem nas notícias e na página pública do autor.</p>
+      <form id="profile-form">
+        <label for="profile-name">Nome público</label>
+        <input id="profile-name" maxlength="80" required placeholder="Nome que aparecerá nas notícias">
+        <label for="profile-nickname">Nickname (URL)</label>
+        <input id="profile-nickname" maxlength="40" required placeholder="exemplo: yuridakbrada">
+        <p class="hint">Será usado em dashwatch.news/autores/?autor=nickname. Espaços e acentos serão convertidos automaticamente.</p>
+        <label for="profile-photo">Foto (URL HTTPS)</label>
+        <input id="profile-photo" type="url" placeholder="https://exemplo.com/foto.jpg">
+        <label for="profile-bio">Bio</label>
+        <textarea id="profile-bio" maxlength="600" placeholder="Conte um pouco sobre você..."></textarea>
+        <button type="submit" id="save-profile-button">Salvar perfil</button>
+        <div id="profile-status" class="status hidden"></div>
+      </form>
+    </section>
+
+    <section id="collaborators-panel" class="panel hidden">
+      <h2>Gerenciar colaboradores</h2>
+      <p>Para autorizar alguém, peça que a pessoa entre no painel com sua própria conta e envie o ID exibido em “Acesso pendente”. O ID vincula o perfil à conta correta.</p>
+      <form id="collaborator-form">
+        <label for="collaborator-id">ID da conta Supabase</label>
+        <input id="collaborator-id" required placeholder="UUID do usuário">
+        <label for="collaborator-name">Nome público</label>
+        <input id="collaborator-name" maxlength="80" required>
+        <label for="collaborator-nickname">Nickname (URL)</label>
+        <input id="collaborator-nickname" maxlength="40" required>
+        <label for="collaborator-photo">Foto (URL HTTPS)</label>
+        <input id="collaborator-photo" type="url" placeholder="https://exemplo.com/foto.jpg">
+        <label for="collaborator-bio">Bio</label>
+        <textarea id="collaborator-bio" maxlength="600"></textarea>
+        <button type="submit" id="save-collaborator-button">Cadastrar colaborador</button>
+        <div id="collaborator-status" class="status hidden"></div>
+      </form>
+      <h2>Autores cadastrados</h2>
+      <div id="authors-list"><p>Nenhum autor carregado.</p></div>
+    </section>
+
     <section id="manage-panel" class="panel">
       <h2>Gerenciar notícias</h2>
       <p>Edite publicações e escolha até seis notícias para a área de destaque: uma principal e cinco secundárias.</p>
@@ -528,6 +575,8 @@
   const managementStatus = document.getElementById("manage-status");
   let editingURL = null;
   let cachedNews = [];
+  let currentUserId = "";
+  let isOwner = false;
 
   function showStatus(element, message, type = "") {
     element.textContent = message;
@@ -570,23 +619,27 @@
       const actions = document.createElement("div"); actions.className = "management-actions";
       const edit = document.createElement("button"); edit.type = "button"; edit.className = "secondary"; edit.textContent = "Editar";
       edit.onclick = () => loadArticleForEditing(news);
-      const featured = document.createElement("select");
-      featured.setAttribute("aria-label", "Posição no destaque para " + (news.titulo || ""));
-      featured.innerHTML = '<option value="0">Sem destaque</option><option value="1">Destaque principal</option><option value="2">Destaque secundário 1</option><option value="3">Destaque secundário 2</option><option value="4">Destaque secundário 3</option><option value="5">Destaque secundário 4</option><option value="6">Destaque secundário 5</option>';
-      featured.value = String(Number(news.destaque) || 0);
-      featured.onchange = async () => {
-        const selected = Number(featured.value); featured.disabled = true;
-        try {
-          await callPublisher({ acao: "destaque", url: news.url, destaque: selected });
-          cachedNews.forEach(item => { if (selected && Number(item.destaque) === selected) item.destaque = 0; });
-          news.destaque = selected; renderNewsManagement();
-          showStatus(managementStatus, "Destaques atualizados.", "success");
-        } catch (error) {
-          showStatus(managementStatus, error.message, "error");
-          featured.disabled = false; featured.value = String(Number(news.destaque) || 0);
-        }
-      };
-      actions.append(edit, featured); row.append(copy, actions); managementList.appendChild(row);
+      actions.append(edit);
+      if (isOwner) {
+        const featured = document.createElement("select");
+        featured.setAttribute("aria-label", "Posição no destaque para " + (news.titulo || ""));
+        featured.innerHTML = '<option value="0">Sem destaque</option><option value="1">Destaque principal</option><option value="2">Destaque secundário 1</option><option value="3">Destaque secundário 2</option><option value="4">Destaque secundário 3</option><option value="5">Destaque secundário 4</option><option value="6">Destaque secundário 5</option>';
+        featured.value = String(Number(news.destaque) || 0);
+        featured.onchange = async () => {
+          const selected = Number(featured.value); featured.disabled = true;
+          try {
+            await callPublisher({ acao: "destaque", url: news.url, destaque: selected });
+            cachedNews.forEach(item => { if (selected && Number(item.destaque) === selected) item.destaque = 0; });
+            news.destaque = selected; renderNewsManagement();
+            showStatus(managementStatus, "Destaques atualizados.", "success");
+          } catch (error) {
+            showStatus(managementStatus, error.message, "error");
+            featured.disabled = false; featured.value = String(Number(news.destaque) || 0);
+          }
+        };
+        actions.append(featured);
+      }
+      row.append(copy, actions); managementList.appendChild(row);
     });
   }
 
@@ -860,6 +913,127 @@
   });
 
   setDateTime();
+async function loadAuthorProfile() {
+  const result = await callPublisher({ acao: "perfil" });
+  currentUserId = result.user_id || "";
+  isOwner = Boolean(result.is_owner);
+  document.getElementById("current-user-id").value = currentUserId;
+
+  const accessPanel = document.getElementById("access-panel");
+  const profilePanel = document.getElementById("profile-panel");
+  const collaboratorsPanel = document.getElementById("collaborators-panel");
+  const managePanel = document.getElementById("manage-panel");
+  const newsForm = document.getElementById("news-form");
+
+  if (!result.autorizado) {
+    accessPanel.classList.remove("hidden");
+    profilePanel.classList.add("hidden");
+    collaboratorsPanel.classList.add("hidden");
+    managePanel.classList.add("hidden");
+    newsForm.classList.add("hidden");
+    return false;
+  }
+
+  accessPanel.classList.add("hidden");
+  profilePanel.classList.remove("hidden");
+  managePanel.classList.remove("hidden");
+  newsForm.classList.remove("hidden");
+  collaboratorsPanel.classList.toggle("hidden", !isOwner);
+
+  const profile = result.perfil || {};
+  document.getElementById("profile-name").value = profile.nome || "";
+  document.getElementById("profile-nickname").value = profile.nickname || "";
+  document.getElementById("profile-photo").value = profile.foto || "";
+  document.getElementById("profile-bio").value = profile.bio || "";
+
+  if (isOwner) renderAuthorsList(result.autores || []);
+  return true;
+}
+
+function renderAuthorsList(authors) {
+  const list = document.getElementById("authors-list");
+  list.replaceChildren();
+  if (!authors.length) {
+    list.textContent = "Nenhum autor cadastrado.";
+    return;
+  }
+  authors.forEach(author => {
+    const row = document.createElement("div");
+    row.className = "management-item";
+    const copy = document.createElement("div");
+    copy.className = "management-copy";
+    const title = document.createElement("strong");
+    title.textContent = author.nome + " · @" + author.nickname;
+    const meta = document.createElement("small");
+    meta.textContent = author.user_id;
+    copy.append(title, meta);
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "secondary";
+    edit.textContent = "Editar";
+    edit.onclick = () => {
+      document.getElementById("collaborator-id").value = author.user_id;
+      document.getElementById("collaborator-name").value = author.nome || "";
+      document.getElementById("collaborator-nickname").value = author.nickname || "";
+      document.getElementById("collaborator-photo").value = author.foto || "";
+      document.getElementById("collaborator-bio").value = author.bio || "";
+      document.getElementById("save-collaborator-button").textContent = "Salvar alterações";
+      document.getElementById("collaborators-panel").scrollIntoView({behavior:"smooth"});
+    };
+    const actions = document.createElement("div");
+    actions.className = "management-actions";
+    actions.append(edit);
+    row.append(copy, actions);
+    list.append(row);
+  });
+}
+
+document.getElementById("profile-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = document.getElementById("save-profile-button");
+  button.disabled = true;
+  try {
+    await callPublisher({
+      acao: "salvar_perfil",
+      user_id: currentUserId,
+      nome: document.getElementById("profile-name").value,
+      nickname: document.getElementById("profile-nickname").value,
+      foto: document.getElementById("profile-photo").value,
+      bio: document.getElementById("profile-bio").value
+    });
+    showStatus(document.getElementById("profile-status"), "Perfil atualizado com sucesso.", "success");
+    await loadAuthorProfile();
+  } catch (error) {
+    showStatus(document.getElementById("profile-status"), error.message, "error");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById("collaborator-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = document.getElementById("save-collaborator-button");
+  button.disabled = true;
+  try {
+    await callPublisher({
+      acao: "salvar_perfil",
+      user_id: document.getElementById("collaborator-id").value.trim(),
+      nome: document.getElementById("collaborator-name").value,
+      nickname: document.getElementById("collaborator-nickname").value,
+      foto: document.getElementById("collaborator-photo").value,
+      bio: document.getElementById("collaborator-bio").value
+    });
+    showStatus(document.getElementById("collaborator-status"), "Colaborador cadastrado/atualizado.", "success");
+    document.getElementById("collaborator-form").reset();
+    button.textContent = "Cadastrar colaborador";
+    await loadAuthorProfile();
+  } catch (error) {
+    showStatus(document.getElementById("collaborator-status"), error.message, "error");
+  } finally {
+    button.disabled = false;
+  }
+});
+
 async function updateInterface() {
   const { data, error } = await supabaseClient.auth.getUser();
 
@@ -871,11 +1045,14 @@ async function updateInterface() {
 
   loginPanel.classList.add("hidden");
   dashboard.classList.remove("hidden");
+  document.getElementById("user-email").textContent = data.user.email || "Usuário autenticado";
 
-  document.getElementById("user-email").textContent =
-    data.user.email || "Usuário autenticado";
-
-  await loadNewsManagement();
+  try {
+    const authorized = await loadAuthorProfile();
+    if (authorized) await loadNewsManagement();
+  } catch (profileError) {
+    showStatus(loginStatus, profileError.message || "Não foi possível carregar seu perfil.", "error");
+  }
 }
 </script>
 
