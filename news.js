@@ -200,6 +200,10 @@ fetch("../../../noticias.json")
                     (currentArticle.editado ? " (editado)" : "");
             }
         }
+        // Top 50 da Pointercrate dentro das notícias da categoria Competição.
+        if (currentArticle && normalizeArticleSearch(currentArticle.categoria) === "competicao") {
+            inserirTop50Pointercrate();
+        }
         const authorStrong = document.querySelector(".info strong");
         if (currentArticle?.autor && authorStrong) {
             authorStrong.textContent = currentArticle.autorNome || authorStrong.textContent || currentArticle.autor;
@@ -213,6 +217,74 @@ fetch("../../../noticias.json")
         }
     })
     .catch(() => { articleNews = []; });
+
+
+/* Faixa contínua com os 50 primeiros níveis da Pointercrate nas notícias de competição. */
+function inserirTop50Pointercrate() {
+    const article = document.querySelector("main article");
+    const info = article?.querySelector(".info");
+    if (!article || !info || article.querySelector("#pointercrate-ranking")) return;
+
+    const faixa = document.createElement("section");
+    faixa.className = "pointercrate-ranking";
+    faixa.id = "pointercrate-ranking";
+    faixa.innerHTML = '<div class="pointercrate-ranking-heading"><h2>Top 50 da Pointercrate</h2><a href="https://pointercrate.com/demonlist/" target="_blank" rel="noopener noreferrer">VER DEMONLIST ↗</a></div><div class="pointercrate-marquee" aria-label="Top 50 da Pointercrate em movimento contínuo"><div class="pointercrate-track"></div></div>';
+    info.insertAdjacentElement("afterend", faixa);
+
+    fetch("../../../competicao/top50.json")
+        .then(response => {
+            if (!response.ok) throw new Error("Falha ao carregar o Top 50.");
+            return response.json();
+        })
+        .then(levels => {
+            if (!Array.isArray(levels) || levels.length !== 50) {
+                throw new Error("O arquivo do Top 50 não contém exatamente 50 níveis.");
+            }
+            const track = faixa.querySelector(".pointercrate-track");
+            const makeGroup = (duplicate = false) => {
+                const group = document.createElement("div");
+                group.className = "pointercrate-group";
+                if (duplicate) group.setAttribute("aria-hidden", "true");
+
+                levels.forEach(level => {
+                    const card = document.createElement("div");
+                    card.className = "pointercrate-card";
+                    const position = document.createElement("span");
+                    position.className = "pointercrate-position";
+                    position.textContent = "#" + level.posicao;
+
+                    const name = document.createElement("a");
+                    name.className = "pointercrate-level";
+                    name.href = level.url;
+                    name.target = "_blank";
+                    name.rel = "noopener noreferrer";
+                    name.textContent = level.nome;
+
+                    const creator = document.createElement("a");
+                    creator.className = "pointercrate-creator";
+                    creator.href = level.urlCriador;
+                    creator.target = "_blank";
+                    creator.rel = "noopener noreferrer";
+                    creator.textContent = level.criador;
+
+                    if (duplicate) {
+                        name.tabIndex = -1;
+                        creator.tabIndex = -1;
+                    }
+                    card.append(position, name, creator);
+                    group.appendChild(card);
+                });
+                return group;
+            };
+
+            track.append(makeGroup(), makeGroup(true));
+            track.style.setProperty("--pointercrate-duration", Math.max(65, levels.length * 2.2) + "s");
+        })
+        .catch(error => {
+            console.error("[DashWatch] Não foi possível montar o Top 50 da Pointercrate:", error);
+            faixa.remove();
+        });
+}
 
 function normalizeArticleSearch(value) {
     return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
