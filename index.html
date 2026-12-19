@@ -57,6 +57,15 @@ OneSignalDeferred.push(async function(OneSignal) {
 });
 </script>
 
+
+<style>
+.header-author-profile{width:38px;height:38px;flex:0 0 38px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:var(--surface,#252525);border:1px solid var(--border,#555);text-decoration:none;color:var(--text,#fff);font-weight:800;font-size:14px}
+.header-author-profile[hidden],.header-author-profile img[hidden],.header-author-profile span[hidden]{display:none}
+.header-author-profile img{display:block;width:100%;height:100%;object-fit:cover}
+.header-author-profile:hover{outline:2px solid var(--red,#d33);outline-offset:2px}
+@media(max-width:520px){.header-author-profile{width:32px;height:32px;flex-basis:32px}}
+</style>
+
 </head>
 
 <body>
@@ -119,6 +128,11 @@ OneSignalDeferred.push(async function(OneSignal) {
         aria-label="Apoie o DashWatch"
         title="Apoia-se"
     ><img class="header-svg-icon support-svg-icon" src="assets/moedas.svg" alt="" aria-hidden="true"></a>
+
+    <a id="header-author-profile" class="header-author-profile" href="/admin/" hidden aria-label="Abrir painel do autor" title="Painel do autor">
+        <img id="header-author-photo" alt="" hidden>
+        <span id="header-author-fallback" aria-hidden="true">A</span>
+    </a>
 
 </div>
 
@@ -415,6 +429,67 @@ OneSignalDeferred.push(async function(OneSignal) {
 
 
 <script src="script.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const SUPABASE_URL = "https://llbcmxraepkqbaqixlmy.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_SrMCJ_GqWOLufD-q0nZ-QA_2OswCZ47";
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const profileLink = document.getElementById("header-author-profile");
+  const profilePhoto = document.getElementById("header-author-photo");
+  const fallback = document.getElementById("header-author-fallback");
+
+  async function updateAuthorHeader() {
+    profileLink.hidden = true;
+    profilePhoto.hidden = true;
+    fallback.hidden = false;
+
+    const { data, error } = await client.auth.getSession();
+    if (error || !data.session) return;
+
+    try {
+      const response = await fetch(SUPABASE_URL + "/functions/v1/publicar-noticia", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + data.session.access_token,
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({ acao: "perfil" })
+      });
+      if (!response.ok) return;
+      const result = await response.json();
+      if (!result.autorizado || !result.perfil) return;
+
+      const author = result.perfil;
+      const displayName = String(author.nome || author.nickname || "Autor").trim();
+      profileLink.setAttribute("aria-label", "Abrir painel de " + displayName);
+      profileLink.title = displayName + " · Painel do autor";
+      fallback.textContent = displayName.charAt(0).toLocaleUpperCase("pt-BR") || "A";
+
+      const photoURL = String(author.foto || "").trim();
+      if (/^https:\/\//i.test(photoURL)) {
+        profilePhoto.src = photoURL;
+        profilePhoto.alt = "Foto de " + displayName;
+        profilePhoto.hidden = false;
+        fallback.hidden = true;
+        profilePhoto.onerror = () => {
+          profilePhoto.hidden = true;
+          fallback.hidden = false;
+        };
+      }
+      profileLink.hidden = false;
+    } catch (error) {
+      console.warn("Não foi possível carregar o perfil do autor.", error);
+    }
+  }
+
+  updateAuthorHeader();
+  client.auth.onAuthStateChange(() => {
+    updateAuthorHeader();
+  });
+})();
+</script>
 
 
 
