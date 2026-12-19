@@ -94,7 +94,6 @@
       "Geometry Dash. insxne97",
       "Aposentadoria"
     ],
-    "destaque": 2,
     "autorNome": "Yuri Gabriel"
   },
   {
@@ -111,7 +110,8 @@
       "ExcalGD",
       "EXCALIBUR"
     ],
-    "autorNome": "Yuri Gabriel"
+    "autorNome": "Yuri Gabriel",
+    "destaque": 2
   },
   {
     "titulo": "Drama GD verifica Silent Hell Demon",
