@@ -68,7 +68,7 @@ async function carregarNoticias() {
 }
 
 /* Atualiza os cartões de "Últimas notícias" */
-function atualizarUltimasNoticias(listaNoticias) {
+function atualizarUltimasNoticias(listaNoticias, limite = 10) {
     const lista = document.getElementById("news-list");
 
     if (!lista) return;
@@ -79,7 +79,7 @@ function atualizarUltimasNoticias(listaNoticias) {
             const dataB = `${b.data || ""} ${b.hora || ""}`;
             return dataB.localeCompare(dataA);
         })
-        .slice(0, 10);
+        .slice(0, limite);
 
     lista.replaceChildren();
 
@@ -172,13 +172,139 @@ function atualizarDestaques(listaNoticias) {
 }
 
 
+/* Faixa horizontal do Top 50 Pointercrate, exibida na categoria Competição. */
+let pointercrateCarregado = false;
+let pointercratePromise = null;
+
+function obterFaixaPointercrate() {
+    let faixa = document.getElementById("pointercrate-ranking");
+    if (faixa) return faixa;
+
+    faixa = document.createElement("section");
+    faixa.className = "pointercrate-ranking";
+    faixa.id = "pointercrate-ranking";
+    faixa.hidden = true;
+
+    const cabecalho = document.createElement("div");
+    cabecalho.className = "pointercrate-ranking-heading";
+    const titulo = document.createElement("h3");
+    titulo.textContent = "Top 50 da Pointercrate";
+    const fonte = document.createElement("a");
+    fonte.href = "https://pointercrate.com/demonlist/";
+    fonte.target = "_blank";
+    fonte.rel = "noopener";
+    fonte.textContent = "VER DEMONLIST ↗";
+    cabecalho.append(titulo, fonte);
+
+    const viewport = document.createElement("div");
+    viewport.className = "pointercrate-marquee";
+    viewport.setAttribute("aria-label", "Top 50 da Pointercrate em movimento horizontal");
+    const track = document.createElement("div");
+    track.className = "pointercrate-track";
+    viewport.appendChild(track);
+
+    faixa.append(cabecalho, viewport);
+    return faixa;
+}
+
+function carregarTop50Pointercrate() {
+    if (pointercrateCarregado) return;
+    if (pointercratePromise) return pointercratePromise;
+
+    pointercratePromise = fetch("/competicao/top50.json")
+        .then(resposta => {
+            if (!resposta.ok) throw new Error("Não foi possível carregar o Top 50.");
+            return resposta.json();
+        })
+        .then(niveis => {
+            const faixa = obterFaixaPointercrate();
+            const track = faixa.querySelector(".pointercrate-track");
+            track.replaceChildren();
+
+            const criarGrupo = (duplicado = false) => {
+                const grupo = document.createElement("div");
+                grupo.className = "pointercrate-group";
+                if (duplicado) grupo.setAttribute("aria-hidden", "true");
+
+                niveis.forEach(nivel => {
+                    const cartao = document.createElement("article");
+                    cartao.className = "pointercrate-card";
+
+                    const posicao = document.createElement("span");
+                    posicao.className = "pointercrate-position";
+                    posicao.textContent = "#" + nivel.posicao;
+
+                    const nome = document.createElement("a");
+                    nome.className = "pointercrate-level";
+                    nome.href = nivel.url;
+                    nome.target = "_blank";
+                    nome.rel = "noopener";
+                    nome.textContent = nivel.nome;
+
+                    const criador = document.createElement("a");
+                    criador.className = "pointercrate-creator";
+                    criador.href = nivel.urlCriador;
+                    criador.target = "_blank";
+                    criador.rel = "noopener";
+                    criador.textContent = nivel.criador;
+
+                    if (duplicado) {
+                        nome.tabIndex = -1;
+                        criador.tabIndex = -1;
+                    }
+
+                    cartao.append(posicao, nome, criador);
+                    grupo.appendChild(cartao);
+                });
+                return grupo;
+            };
+
+            track.append(criarGrupo(), criarGrupo(true));
+            track.style.setProperty("--pointercrate-duration", Math.max(55, niveis.length * 1.7) + "s");
+            pointercrateCarregado = true;
+        })
+        .catch(erro => {
+            console.error("Erro ao carregar Top 50 da Pointercrate:", erro);
+            pointercratePromise = null;
+        });
+
+    return pointercratePromise;
+}
+
 /* Pesquisa pela barra permanente */
 
 function pesquisarPorCategoria(categoria) {
-    searchInput.value = categoria;
-    renderizarResultados(noticias.filter(noticia =>
+    const resultados = noticias.filter(noticia =>
         normalizar(noticia.categoria || "").includes(normalizar(categoria))
-    ));
+    );
+
+    if (normalizar(categoria) === "competicao") {
+        const lista = document.getElementById("news-list");
+        const secao = lista?.closest(".news-section");
+        const titulo = secao?.querySelector(".section-heading h2");
+        const ranking = obterFaixaPointercrate();
+
+        if (titulo) titulo.textContent = "Notícias de competição";
+        if (ranking && lista) {
+            ranking.hidden = false;
+            secao.insertBefore(ranking, lista);
+        }
+
+        searchInput.value = "";
+        searchResults.classList.remove("active");
+        atualizarUltimasNoticias(resultados, resultados.length);
+        secao?.scrollIntoView({ behavior: "smooth", block: "start" });
+        carregarTop50Pointercrate();
+        return;
+    }
+
+    const ranking = document.getElementById("pointercrate-ranking");
+    if (ranking) ranking.hidden = true;
+    const titulo = document.querySelector(".news-section .section-heading h2");
+    if (titulo) titulo.textContent = "Últimas notícias";
+    atualizarUltimasNoticias(noticias);
+    searchInput.value = categoria;
+    renderizarResultados(resultados);
     searchInput.focus();
 }
 
