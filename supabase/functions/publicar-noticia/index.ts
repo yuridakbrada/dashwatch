@@ -201,6 +201,8 @@ function buildArticle(article: any): string {
   const months = ["", "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   const formattedDate = dateParts.length === 3 ? `${dateParts[2]} de ${months[Number(dateParts[1])] ?? ""} de ${dateParts[0]}` : article.data;
   const formattedTime = /^\d{2}:\d{2}$/.test(String(article.hora ?? "")) ? String(article.hora) : "";
+  const authorSlug = encodeURIComponent(String(article.autor ?? author).trim());
+  const authorURL = `../../../autores/?autor=${authorSlug}`;
   const body = Array.isArray(article.corpo) ? article.corpo.map(renderBlock).join("\n") : "";
   const sources = renderSources(article.fontes ?? []);
   let cover = "";
