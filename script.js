@@ -128,11 +128,12 @@ function atualizarUltimasNoticias(listaNoticias) {
             const [ano, mes, dia] = noticia.data.split("-").map(Number);
             const dataLocal = new Date(ano, mes - 1, dia);
 
-            data.textContent =
-                new Intl.DateTimeFormat("pt-BR", {
-                    day: "numeric",
-                    month: "long"
-                }).format(dataLocal) + ` · ${ano}`;
+            const dataFormatada = new Intl.DateTimeFormat("pt-BR", {
+                day: "numeric",
+                month: "long"
+            }).format(dataLocal);
+            data.dateTime = `${noticia.data}T${noticia.hora || "00:00"}:00`;
+            data.textContent = dataFormatada + ` · ${ano}` + (noticia.hora ? ` · ${noticia.hora}` : "");
         }
 
         conteudo.appendChild(data);
@@ -159,7 +160,7 @@ function atualizarDestaques(listaNoticias) {
         const heading = document.createElement(principal ? "h2" : "h3");
         const title = document.createElement("a"); title.href = n.url || "#"; title.textContent = n.titulo || "Sem título"; heading.appendChild(title);
         const desc = document.createElement("p"); desc.textContent = n.descricao || "";
-        const meta = document.createElement("div"); meta.className = "story-meta"; meta.textContent = n.data ? formatarData(n.data) : "";
+        const meta = document.createElement("div"); meta.className = "story-meta"; meta.textContent = n.data ? formatarData(n.data) + (n.hora ? ` · ${n.hora}` : "") : "";
         content.append(category, heading, desc, meta); el.append(imgLink, content); return el;
     };
     if (noticiasEscolhidas[0]) area.appendChild(card(noticiasEscolhidas[0], true));
