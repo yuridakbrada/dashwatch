@@ -70,7 +70,7 @@ details.append(name,creator);item.append(position,details);list.append(item);
 }catch(error){list.innerHTML='<p class="competition-empty">Não foi possível carregar o Top 50.</p>';console.error(error);}
 try{
 const news=await fetch("../noticias.json").then(r=>{if(!r.ok)throw new Error("Falha ao carregar notícias");return r.json();});
-const filtered=news.filter(n=>String(n.categoria||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase()==="competicao").sort((a,b)=>(String(b.data||"")+" "+String(b.hora||"")).localeCompare(String(a.data||"")+" "+String(a.hora||"")));
+const filtered=news.filter(n=>String(n.categoria||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()==="competicao").sort((a,b)=>(String(b.data||"")+" "+String(b.hora||"")).localeCompare(String(a.data||"")+" "+String(a.hora||"")));
 const container=document.getElementById("competition-news-list");container.replaceChildren();
 if(!filtered.length){container.innerHTML='<p class="competition-empty">Ainda não há notícias cadastradas nesta categoria.</p>';return;}
 for(const n of filtered){
