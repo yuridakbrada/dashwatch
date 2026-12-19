@@ -200,6 +200,7 @@ function buildArticle(article: any): string {
   const dateParts = String(article.data).split("-");
   const months = ["", "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   const formattedDate = dateParts.length === 3 ? `${dateParts[2]} de ${months[Number(dateParts[1])] ?? ""} de ${dateParts[0]}` : article.data;
+  const formattedTime = /^\d{2}:\d{2}$/.test(String(article.hora ?? "")) ? String(article.hora) : "";
   const body = Array.isArray(article.corpo) ? article.corpo.map(renderBlock).join("\n") : "";
   const sources = renderSources(article.fontes ?? []);
   let cover = "";
@@ -279,7 +280,7 @@ OneSignalDeferred.push(async function(OneSignal) {
 });
 </script>
 <main><article><a class="back" href="../../../index.html">← VOLTAR PARA O PORTAL</a><br><div class="category">${category}</div><h1>${title}</h1><p class="subtitle">${description}</p>
-<div class="info"><span>Publicado em ${formattedDate}</span><span class="dot">•</span><span>Por <strong>${author}</strong></span></div>
+<div class="info"><span>Publicado em ${formattedDate}${formattedTime ? ` · ${formattedTime}` : ""}</span><span class="dot">•</span><span>Por <strong>${author}</strong></span></div>
 <div class="article-share"><button class="share-button share-whatsapp" type="button" data-share-whatsapp aria-label="Compartilhar no WhatsApp">WhatsApp</button><button class="share-button share-discord" type="button" data-share-discord aria-label="Copiar notícia para compartilhar no Discord">Discord</button><button class="share-button" type="button" data-share-article><span aria-hidden="true">↗</span> Compartilhar</button></div>${cover}<div class="body">${body}</div>${sources}</article></main>
 <footer><strong>DashWatch</strong><br>Notícias de Geometry Dash · ${dateParts[0]}</footer><script src="../../../news.js"></script></body></html>`;
 }
