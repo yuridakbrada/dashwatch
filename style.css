@@ -1081,8 +1081,6 @@ body.dark-mode .main-nav a:hover {
     }
 
     .breaking-track {
-        transform: none !important;
-
         width: max-content;
     }
 
