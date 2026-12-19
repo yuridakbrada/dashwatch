@@ -460,28 +460,12 @@ function startBreakingTicker() {
         return;
     }
 
-    if (window.innerWidth <= 650) {
-        breakingTrack.style.transform = "none";
-        return;
-    }
-
     let position = breakingWindow.offsetWidth;
 
     let lastTime = performance.now();
 
 
     function animate(time) {
-
-        // Se a janela ficar pequena durante a execução,
-        // interrompe a animação.
-        if (window.innerWidth <= 650) {
-
-            breakingTrack.style.transform = "none";
-
-            return;
-
-        }
-
 
         const delta =
             time - lastTime;
