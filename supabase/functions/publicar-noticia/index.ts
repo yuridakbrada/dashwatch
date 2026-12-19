@@ -123,20 +123,25 @@ async function writeNews(news: any[], message: string) {
   await saveGitHubFile("noticias.json", JSON.stringify(news, null, 2) + "\n", message);
 }
 
-const AUTHORS_PATH = "autores.json";
-
-async function readAuthors(): Promise<any[]> {
-  const file = await getGitHubFile(AUTHORS_PATH);
-  if (!file?.content) return [{
-    user_id: USER_ID, nome: "yuridakbrada", nickname: "yuridakbrada", foto: "", bio: ""
-  }];
-  const parsed = JSON.parse(decodeBase64(file.content));
-  if (!Array.isArray(parsed)) throw new Error("O autores.json não contém uma lista válida.");
-  return parsed;
-}
-
-async function writeAuthors(authors: any[]) {
-  await saveGitHubFile(AUTHORS_PATH, JSON.stringify(authors, null, 2) + "\n", "Atualiza perfis de autores");
+async function callAuthorProfiles(authorization: string, action: string, targetId?: string, profile?: any) {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/dashwatch_author_profiles`, {
+    method: "POST",
+    headers: {
+      "Authorization": authorization,
+      "apikey": SUPABASE_KEY,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      p_action: action,
+      p_target_id: targetId ?? null,
+      p_profile: profile ?? null,
+    }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data?.message || data?.hint || "Não foi possível acessar os perfis privados dos autores.");
+  }
+  return data;
 }
 
 function cleanAuthorProfile(input: any): any {
@@ -348,25 +353,13 @@ Deno.serve(async (req: Request) => {
     const user = await userResponse.json();
     const request = await req.json();
     const action = String(request.acao ?? "publicar");
-    const isOwner = user.id === USER_ID;
-    const authors = await readAuthors();
-    let profile = authors.find(item => item.user_id === user.id);
-
-    if (isOwner && !profile) {
-      profile = { user_id: USER_ID, nome: "yuridakbrada", nickname: "yuridakbrada", foto: "", bio: "" };
-      authors.push(profile);
-      await writeAuthors(authors);
-    }
+    const profileData = await callAuthorProfiles(authorization, "perfil");
+    const isOwner = Boolean(profileData.is_owner);
+    const authors = Array.isArray(profileData.autores) ? profileData.autores : [];
+    const profile = profileData.perfil ?? null;
 
     if (action === "perfil") {
-      return jsonResponse({
-        sucesso: true,
-        autorizado: Boolean(profile),
-        user_id: user.id,
-        perfil: profile ?? null,
-        is_owner: isOwner,
-        autores: isOwner ? authors : undefined
-      }, 200, headers);
+      return jsonResponse(profileData, 200, headers);
     }
 
     if (action === "salvar_perfil") {
@@ -374,19 +367,11 @@ Deno.serve(async (req: Request) => {
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(targetId)) {
         return jsonResponse({ erro: "ID de usuário inválido." }, 400, headers);
       }
-      if (!isOwner && (!profile || targetId !== user.id)) {
-        return jsonResponse({ erro: "Você não tem permissão para alterar este perfil." }, 403, headers);
-      }
       const clean = cleanAuthorProfile(request);
-      const duplicate = authors.find(item => item.nickname === clean.nickname && item.user_id !== targetId);
-      if (duplicate) return jsonResponse({ erro: "Este nickname já está em uso por outro autor." }, 409, headers);
-      const existing = authors.find(item => item.user_id === targetId);
-      if (!existing && !isOwner) return jsonResponse({ erro: "Este usuário ainda não foi autorizado pelo responsável." }, 403, headers);
-      const updated = { user_id: targetId, ...clean };
+      const existing = authors.find(item => item.user_id === targetId) || (profile?.user_id === targetId ? profile : null);
       const previousNickname = existing?.nickname;
-      if (existing) Object.assign(existing, updated);
-      else authors.push(updated);
-      await writeAuthors(authors);
+      const saved = await callAuthorProfiles(authorization, "salvar_perfil", targetId, clean);
+
       if (existing && previousNickname && previousNickname !== clean.nickname) {
         const news = await readNews();
         let changed = false;
@@ -409,7 +394,7 @@ Deno.serve(async (req: Request) => {
         });
         if (changed) await writeNews(news, `Atualiza nome de autoria: ${clean.nome}`);
       }
-      return jsonResponse({ sucesso: true, perfil: updated, autores: isOwner ? authors : undefined }, 200, headers);
+      return jsonResponse(saved, 200, headers);
     }
 
     if (!profile) {
