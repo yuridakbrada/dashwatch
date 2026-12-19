@@ -185,8 +185,8 @@ fetch("../../../noticias.json")
     .then(response => response.ok ? response.json() : [])
     .then(items => {
         articleNews = Array.isArray(items) ? items : [];
-        const currentPath = decodeURIComponent(window.location.pathname).replace(/^\\//, "");
-        const currentArticle = articleNews.find(item => String(item.url || "").replace(/^\\//, "") === currentPath);
+        const currentPath = decodeURIComponent(window.location.pathname).split("/").filter(Boolean).join("/");
+        const currentArticle = articleNews.find(item => String(item.url || "").split("/").filter(Boolean).join("/") === currentPath);
         const authorStrong = document.querySelector(".info strong");
         if (currentArticle?.autor && authorStrong && !authorStrong.closest("a")) {
             const authorLink = document.createElement("a");
