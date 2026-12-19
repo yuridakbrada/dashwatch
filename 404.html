@@ -3983,9 +3983,24 @@ a.group-project.active {
     .main-nav { display: none; }
 }
 
+
+/* Ajuste local do rodapé: há três colunas de conteúdo nesta página. */
+@media (min-width: 901px) {
+    .site-footer .footer-inner {
+        grid-template-columns: 2fr 1fr 1fr;
+    }
+}
 </style>
 </head>
 <body>
+<nav class="group-bar" aria-label="Projetos DashWatch">
+    <div class="group-bar-inner">
+                <div class="group-projects">
+            <a class="group-project group-project-dashwatch active" href="/" aria-current="page">DASH<span>WATCH</span></a>
+            <span class="group-project group-project-quadros" title="QUADROS. — revista em desenvolvimento">QUADROS.</span>
+        </div>
+    </div>
+</nav>
 <nav class="group-bar" aria-label="Projetos DashWatch">
     <div class="group-bar-inner">
                 <div class="group-projects">
@@ -4099,10 +4114,6 @@ a.group-project.active {
 
     </div>
 </nav>
-
-
-    </nav>
-
 </header>
 <main><article>
     <a class="back" href="/">← VOLTAR PARA O PORTAL</a>
