@@ -316,7 +316,7 @@ OneSignalDeferred.push(async function(OneSignal) {
 </script>
 <main><article><a class="back" href="../../../index.html">← VOLTAR PARA O PORTAL</a><br><div class="category">${category}</div><h1>${title}</h1><p class="subtitle">${description}</p>
 <div class="info"><span>Publicado em ${formattedDate}${formattedTime ? ` às ${formattedTime}` : ""}${editedLabel}</span><span class="dot">•</span><span>Por <strong><a href="${authorURL}">${author}</a></strong></span></div>
-<div class="article-share"><button class="share-button share-whatsapp" type="button" data-share-whatsapp aria-label="Compartilhar no WhatsApp">WhatsApp</button><button class="share-button share-discord" type="button" data-share-discord aria-label="Copiar notícia para compartilhar no Discord">Discord</button><button class="share-button" type="button" data-share-article><span aria-hidden="true">↗</span> Compartilhar</button></div>${cover}<div class="body">${body}</div>${sources}</article></main>
+${cover}<div class="body">${body}</div>${sources}</article></main>
 <footer><strong>DashWatch</strong><br>Notícias de Geometry Dash · ${dateParts[0]}</footer><script src="../../../news.js"></script></body></html>`;
 }
 
