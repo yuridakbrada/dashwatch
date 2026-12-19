@@ -183,7 +183,18 @@ document.addEventListener("keydown", event => {
 let articleNews = [];
 fetch("../../../noticias.json")
     .then(response => response.ok ? response.json() : [])
-    .then(items => { articleNews = Array.isArray(items) ? items : []; })
+    .then(items => {
+        articleNews = Array.isArray(items) ? items : [];
+        const currentPath = decodeURIComponent(window.location.pathname).replace(/^\\//, "");
+        const currentArticle = articleNews.find(item => String(item.url || "").replace(/^\\//, "") === currentPath);
+        const authorStrong = document.querySelector(".info strong");
+        if (currentArticle?.autor && authorStrong && !authorStrong.closest("a")) {
+            const authorLink = document.createElement("a");
+            authorLink.href = "../../../autores/?autor=" + encodeURIComponent(currentArticle.autor);
+            authorLink.textContent = authorStrong.textContent || currentArticle.autor;
+            authorStrong.replaceWith(authorLink);
+        }
+    })
     .catch(() => { articleNews = []; });
 
 function normalizeArticleSearch(value) {
