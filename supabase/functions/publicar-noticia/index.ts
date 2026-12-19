@@ -136,7 +136,7 @@ async function readAuthors(): Promise<any[]> {
 }
 
 async function writeAuthors(authors: any[]) {
-  await saveGitHubFile(AUTHORS_PATH, JSON.stringify(authors, null, 2) + "\\n", "Atualiza perfis de autores");
+  await saveGitHubFile(AUTHORS_PATH, JSON.stringify(authors, null, 2) + "\n", "Atualiza perfis de autores");
 }
 
 function cleanAuthorProfile(input: any): any {
