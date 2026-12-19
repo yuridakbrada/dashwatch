@@ -219,17 +219,16 @@ fetch("../../../noticias.json")
     .catch(() => { articleNews = []; });
 
 
-/* Faixa Top 50 no mesmo formato e movimento do ticker Últimas. */
+/* Faixa contínua com os 50 primeiros níveis da Pointercrate nas notícias de competição. */
 function inserirTop50Pointercrate() {
     const article = document.querySelector("main article");
     const category = article?.querySelector(".category");
     if (!article || !category || article.querySelector("#pointercrate-ranking")) return;
 
     const faixa = document.createElement("section");
-    faixa.className = "breaking-news pointercrate-breaking";
+    faixa.className = "pointercrate-ranking";
     faixa.id = "pointercrate-ranking";
-    faixa.setAttribute("aria-label", "Top 50 da Pointercrate");
-    faixa.innerHTML = '<div class="breaking-label">TOP 50</div><div class="breaking-window"><div class="breaking-track pointercrate-track"></div></div>';
+    faixa.innerHTML = '<div class="pointercrate-ranking-heading"><h2>Top 50 da Pointercrate</h2><a href="https://pointercrate.com/demonlist/" target="_blank" rel="noopener noreferrer">VER DEMONLIST ↗</a></div><div class="pointercrate-marquee" aria-label="Top 50 da Pointercrate em movimento contínuo"><div class="pointercrate-track"></div></div>';
     category.insertAdjacentElement("beforebegin", faixa);
 
     fetch("../../../competicao/top50.json")
@@ -241,39 +240,61 @@ function inserirTop50Pointercrate() {
             if (!Array.isArray(levels) || levels.length !== 50) {
                 throw new Error("O arquivo do Top 50 não contém exatamente 50 níveis.");
             }
-
             const track = faixa.querySelector(".pointercrate-track");
-            levels.forEach((level, index) => {
-                if (index > 0) {
-                    const separator = document.createElement("span");
-                    separator.textContent = "•";
-                    track.appendChild(separator);
-                }
+            const makeGroup = (duplicate = false) => {
+                const group = document.createElement("div");
+                group.className = "pointercrate-group";
+                if (duplicate) group.setAttribute("aria-hidden", "true");
 
-                const link = document.createElement("a");
-                link.href = level.url;
-                link.target = "_blank";
-                link.rel = "noopener noreferrer";
-                link.textContent = "#" + level.posicao + " " + level.nome;
-                link.title = level.nome + (level.criador ? " — " + level.criador : "");
-                track.appendChild(link);
-            });
+                levels.forEach(level => {
+                    const card = document.createElement("div");
+                    card.className = "pointercrate-card";
+                    const position = document.createElement("span");
+                    position.className = "pointercrate-position";
+                    position.textContent = "#" + level.posicao;
 
-            // Mesmo deslocamento contínuo usado pelo ticker "Últimas".
-            const viewport = faixa.querySelector(".breaking-window");
+                    const name = document.createElement("a");
+                    name.className = "pointercrate-level";
+                    name.href = level.url;
+                    name.target = "_blank";
+                    name.rel = "noopener noreferrer";
+                    name.textContent = level.nome;
+
+                    const creator = document.createElement("a");
+                    creator.className = "pointercrate-creator";
+                    creator.href = level.urlCriador;
+                    creator.target = "_blank";
+                    creator.rel = "noopener noreferrer";
+                    creator.textContent = level.criador;
+
+                    if (duplicate) {
+                        name.tabIndex = -1;
+                        creator.tabIndex = -1;
+                    }
+                    card.append(position, name, creator);
+                    group.appendChild(card);
+                });
+                return group;
+            };
+
+            const firstGroup = makeGroup();
+            track.append(firstGroup, makeGroup(true));
+
+            // Mesma velocidade e movimento do ticker "Últimas".
+            const viewport = faixa.querySelector(".pointercrate-marquee");
             let position = viewport.offsetWidth;
             let lastTime = performance.now();
+            const loopWidth = firstGroup.offsetWidth;
 
             function animate(time) {
                 if (!faixa.isConnected) return;
                 const delta = time - lastTime;
                 lastTime = time;
                 position -= delta * 0.04;
-                if (position < -track.offsetWidth) position = viewport.offsetWidth;
+                if (position < -loopWidth) position = 0;
                 track.style.transform = "translateX(" + position + "px)";
                 requestAnimationFrame(animate);
             }
-
             requestAnimationFrame(animate);
         })
         .catch(error => {
