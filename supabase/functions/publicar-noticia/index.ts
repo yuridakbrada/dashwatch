@@ -382,9 +382,32 @@ Deno.serve(async (req: Request) => {
       const existing = authors.find(item => item.user_id === targetId);
       if (!existing && !isOwner) return jsonResponse({ erro: "Este usuário ainda não foi autorizado pelo responsável." }, 403, headers);
       const updated = { user_id: targetId, ...clean };
+      const previousNickname = existing?.nickname;
       if (existing) Object.assign(existing, updated);
       else authors.push(updated);
       await writeAuthors(authors);
+      if (existing && previousNickname && previousNickname !== clean.nickname) {
+        const news = await readNews();
+        let changed = false;
+        news.forEach(item => {
+          if (item.autor === previousNickname) {
+            item.autor = clean.nickname;
+            item.autorNome = clean.nome;
+            changed = true;
+          }
+        });
+        if (changed) await writeNews(news, `Atualiza autoria de ${clean.nome}`);
+      } else if (existing) {
+        const news = await readNews();
+        let changed = false;
+        news.forEach(item => {
+          if (item.autor === clean.nickname && item.autorNome !== clean.nome) {
+            item.autorNome = clean.nome;
+            changed = true;
+          }
+        });
+        if (changed) await writeNews(news, `Atualiza nome de autoria: ${clean.nome}`);
+      }
       return jsonResponse({ sucesso: true, perfil: updated, autores: isOwner ? authors : undefined }, 200, headers);
     }
 
