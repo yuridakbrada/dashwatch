@@ -195,9 +195,19 @@ fetch("../../../noticias.json")
                 const formatted = new Intl.DateTimeFormat("pt-BR", {
                     day: "numeric", month: "long", year: "numeric"
                 }).format(date);
-                published.textContent = "Publicado em " + formatted +
-                    (currentArticle.hora ? " às " + currentArticle.hora : "") +
-                    (currentArticle.editado ? " (editado)" : "");
+                const publishedText = "Publicado em " + formatted +
+                    (currentArticle.hora ? " às " + currentArticle.hora : "");
+                // Atualiza somente o texto da publicação, preservando o indicador de edição.
+                const firstTextNode = Array.from(published.childNodes).find(node => node.nodeType === Node.TEXT_NODE);
+                if (firstTextNode) {
+                    firstTextNode.textContent = publishedText + " ";
+                } else {
+                    published.insertBefore(document.createTextNode(publishedText + " "), published.firstChild);
+                }
+                if (currentArticle.editado && !published.querySelector(".edited-label") &&
+                    !published.textContent.includes("(editado)")) {
+                    published.appendChild(document.createTextNode("(editado)"));
+                }
             }
         }
         // Top 50 Rated+ dentro das notícias da categoria Competição.
