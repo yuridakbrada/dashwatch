@@ -657,7 +657,7 @@
 
     const { data, error } = await supabaseClient.auth.getSession();
     if (error || !data.session) throw new Error("Sua sessão expirou. Entre novamente.");
-    showStatus(statusElement, "Salvando " + file.name + " em assets/noticias/...");
+    showStatus(statusElement, "Salvando " + file.name + " na biblioteca de mídias do DashWatch...");
     const response = await fetch(SUPABASE_URL + "/functions/v1/publicar-noticia", {
       method: "POST",
       headers: {
