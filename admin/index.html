@@ -664,7 +664,8 @@
         "apikey": SUPABASE_KEY,
         "Content-Type": file.type,
         "x-upload-action": "upload-release",
-        "x-file-name": encodeURIComponent(file.name)
+        "x-file-name": encodeURIComponent(file.name),
+        "x-file-size": String(file.size)
       },
       body: file
     });
