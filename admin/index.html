@@ -26,6 +26,15 @@
       --max-width: 1180px;
     }
 
+    body.dark-mode {
+      --background: #101010;
+      --surface: #181818;
+      --surface-2: #222222;
+      --text: #f1f1f1;
+      --muted: #aaaaaa;
+      --border: #373737;
+    }
+
     html { scroll-behavior: smooth; }
 
     body {
@@ -66,6 +75,22 @@
     }
 
     .brand { display: flex; align-items: center; gap: 13px; }
+    #theme-toggle {
+      width: 40px;
+      height: 40px;
+      min-height: 40px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 17px;
+      letter-spacing: 0;
+      text-transform: none;
+      box-shadow: none;
+    }
+    #theme-toggle:hover { background: var(--surface-2); border-color: var(--muted); transform: scale(1.04); }
+    #theme-toggle:active { transform: scale(.95); }
     .brand img { width: 48px; height: 48px; object-fit: contain; }
     .logo {
       font-family: Georgia, serif;
@@ -113,9 +138,10 @@
       background: var(--background);
       border: 1px solid var(--border);
       border-top: 3px solid var(--text);
-      border-radius: 0;
-      box-shadow: none;
+      border-radius: 10px;
+      box-shadow: 0 3px 14px rgba(0,0,0,.045);
     }
+    body.dark-mode .panel { box-shadow: 0 4px 18px rgba(0,0,0,.18); }
 
     #login-panel { max-width: 620px; margin: 35px auto; }
     #dashboard { display: grid; gap: 3px; }
@@ -162,6 +188,7 @@
     }
     input::placeholder, textarea::placeholder { color: #999; }
     input[type="date"], input[type="time"] { color-scheme: light; }
+    body.dark-mode input[type="date"], body.dark-mode input[type="time"] { color-scheme: dark; }
 
     textarea { min-height: 125px; resize: vertical; line-height: 1.6; }
 
@@ -173,7 +200,7 @@
       gap: 8px;
       padding: 11px 17px;
       border: 1px solid var(--red);
-      border-radius: 0;
+      border-radius: 6px;
       background: var(--red);
       color: #fff;
       font-size: 11px;
@@ -234,9 +261,9 @@
       gap: 16px;
       margin-top: 10px;
       padding: 16px 0;
-      border: 0;
+      border: 1px solid transparent;
       border-bottom: 1px solid var(--border);
-      border-radius: 0;
+      border-radius: 7px;
       background: transparent;
       transition: background-color .18s ease;
     }
@@ -284,7 +311,7 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
-  </style>e>
+  </style>
 </head>
 
 <body>
@@ -294,6 +321,7 @@
   <div class="brand">
     <img src="../assets/dashwatch_favicon.png" alt="Logo DashWatch">
     <div class="logo">DASH<span>WATCH</span></div>
+    <button id="theme-toggle" type="button" aria-label="Ativar modo escuro" title="Alternar tema">🌙</button>
   </div>
     <p>Painel administrativo</p>
   </header>
@@ -351,6 +379,7 @@
       </div>
 
       <h2>Imagem de capa</h2>
+      <p class="hint">A capa deve ser uma imagem estática e será salva no campo <strong>imagem</strong> do noticias.json. Para inserir um vídeo na notícia, use o símbolo ▶ no conteúdo abaixo.</p>
 
       <label for="cover">URL da imagem</label>
       <input id="cover" type="url"
@@ -482,6 +511,23 @@
   let currentUserId = "";
   let isOwner = false;
 
+  const themeToggle = document.getElementById("theme-toggle");
+  const savedTheme = localStorage.getItem("dashwatch-admin-theme");
+  const initialTheme = savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  function applyAdminTheme(theme) {
+    const dark = theme === "dark";
+    document.body.classList.toggle("dark-mode", dark);
+    themeToggle.textContent = dark ? "☀️" : "🌙";
+    themeToggle.setAttribute("aria-label", dark ? "Ativar modo claro" : "Ativar modo escuro");
+    themeToggle.title = dark ? "Ativar modo claro" : "Ativar modo escuro";
+  }
+  applyAdminTheme(initialTheme);
+  themeToggle.addEventListener("click", () => {
+    const nextTheme = document.body.classList.contains("dark-mode") ? "light" : "dark";
+    localStorage.setItem("dashwatch-admin-theme", nextTheme);
+    applyAdminTheme(nextTheme);
+  });
+
   function showStatus(element, message, type = "") {
     element.textContent = message;
     element.className = "status " + type;
@@ -579,6 +625,7 @@
       });
       set("article-body", bodyLines.join("\n\n"));
       const sourceLinks = Array.from(article.querySelectorAll(".source a")).map(link => link.textContent.trim() + " | " + link.href);
+      if (!bodyLines.length) throw new Error("O conteúdo desta notícia está vazio. A edição foi bloqueada para evitar que o artigo seja salvo sem texto.");
       const sourceText = article.querySelector(".source")?.innerText || "";
       set("sources", sourceLinks.length ? sourceLinks.join("\n") : sourceText.replace(/^Fontes:\s*/i, "").trim());
       set("tags", Array.isArray(news.tags) ? news.tags.join(", ") : "");
