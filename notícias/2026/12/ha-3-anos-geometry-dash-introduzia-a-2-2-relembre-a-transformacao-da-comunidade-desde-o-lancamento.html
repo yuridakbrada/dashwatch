@@ -71,7 +71,7 @@ OneSignalDeferred.push(async function(OneSignal) {
 });
 </script>
 <main><article><a class="back" href="../../../index.html">← VOLTAR PARA O PORTAL</a><br><div class="category">Atualizações</div><h1>Há 3 anos, Geometry Dash introduzia a 2.2: relembre a transformação da comunidade desde o lançamento!</h1><p class="subtitle">Há exatamente três anos, Geometry Dash recebia a tão aguardada atualização 2.2, encerrando quase sete anos de espera. Desde então, o jogo passou por uma enorme transformação: novos modos, ferramentas de criação, concursos, músicas, eventos, níveis históricos e mudanças na comunidade</p>
-<div class="info"><span>Publicado em 19 de dezembro de 2026 às 21:22 (editado)</span><span class="dot">•</span><span>Por <strong><a href="../../../autores/?autor=yuridakbrada">Yuri Gabriel</a></strong></span></div>
+<div class="info"><span>Publicado em 19 de dezembro de 2026 às 21:22</span><span class="dot">•</span><time class="edited-time" datetime="2026-12-20T00:47:04.000Z" data-edited-at>Editado em 19 de dezembro de 2026 às 21:47</time><span class="dot">•</span><span>Por <strong><a href="../../../autores/?autor=yuridakbrada">Yuri Gabriel</a></strong></span></div>
 <div class="image-wrapper"><div class="image"><img src="https://img.youtube.com/vi/WfgrXjsOq5o/maxresdefault.jpg" alt=""></div></div><div class="body"><p>Em 19 de dezembro de 2023, Geometry Dash recebia uma das maiores atualizações de toda a sua história. Depois de quase sete anos de espera desde a versão 2.1, RobTop finalmente disponibilizava a tão aguardada Update 2.2, trazendo uma quantidade gigantesca de novidades que mudariam a maneira como o jogo seria jogado, criado e acompanhado pela comunidade.</p>
 <p>A atualização não representou apenas a chegada de novos níveis, ícones ou funcionalidades. Ela abriu novas possibilidades para os criadores, introduziu uma modalidade completamente diferente de gameplay, ampliou as ferramentas do editor e trouxe recursos que muitos jogadores esperavam havia anos.</p>
 <p>Desde então, a comunidade passou por transformações em praticamente todos os seus setores. Novos estilos de criação ganharam espaço, artistas musicais foram incorporados à biblioteca do jogo, concursos passaram a movimentar os criadores, os Event Levels trouxeram experiências especiais e o cenário competitivo continuou ultrapassando limites.</p>
@@ -257,4 +257,32 @@ OneSignalDeferred.push(async function(OneSignal) {
 <p>Em 19 de dezembro de 2023, uma espera de quase sete anos finalmente terminou. Em 19 de dezembro de 2026, a comunidade comemora tudo o que construiu desde então.</p>
 <p>E, considerando a quantidade de possibilidades que ainda existem no editor, essa história está longe de terminar.</p>
 <p>Feliz aniversário de três anos, Update 2.2!</p></div><div class="source"><strong>Fontes:</strong><br>Steam — Geometry Dash<br>Wiki.gg — Geometry Dash<br>GeometryDash.com</div></article></main>
-<footer><strong>DashWatch</strong><br>Notícias de Geometry Dash · 2026</footer><script src="../../../news.js"></script></body></html>
+<footer><strong>DashWatch</strong><br>Notícias de Geometry Dash · 2026</footer><script src="../../../news.js"></script>
+<script>
+(() => {
+  const editedElement = document.querySelector("[data-edited-at]");
+  if (!editedElement) return;
+  const editedDate = new Date(editedElement.dateTime);
+  if (Number.isNaN(editedDate.getTime())) return;
+  const relative = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" });
+  const units = [
+    { name: "year", seconds: 31536000 },
+    { name: "month", seconds: 2592000 },
+    { name: "day", seconds: 86400 },
+    { name: "hour", seconds: 3600 },
+    { name: "minute", seconds: 60 }
+  ];
+  function refreshEditedTime() {
+    const elapsed = Math.max(0, Math.floor((Date.now() - editedDate.getTime()) / 1000));
+    if (elapsed < 60) {
+      editedElement.textContent = "Editado agora";
+      return;
+    }
+    const unit = units.find(item => elapsed >= item.seconds) || units[units.length - 1];
+    const amount = Math.floor(elapsed / unit.seconds);
+    editedElement.textContent = "Editado " + relative.format(-amount, unit.name);
+  }
+  refreshEditedTime();
+  window.setInterval(refreshEditedTime, 60000);
+})();
+</script></body></html>
