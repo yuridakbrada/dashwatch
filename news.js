@@ -146,6 +146,12 @@ const DW_ARTICLE_SECTION = "../".repeat(Math.max(1, DW_ARTICLE_DEPTH - 1));
         document.head.appendChild(sdk);
     }
 })();
+
+// Corrige o retorno ao portal: notícias em /notícias/AAAA/MM/DD/ precisam subir quatro níveis.
+document.querySelectorAll('a.back[href]').forEach(link => {
+    link.href = "/index.html";
+});
+
 const themeToggle = document.getElementById("theme-toggle");
 const searchInput = document.getElementById("search-input");
 const searchResults = document.getElementById("search-results");
