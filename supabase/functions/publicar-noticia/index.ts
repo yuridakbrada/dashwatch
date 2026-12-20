@@ -187,9 +187,19 @@ function normalizeMediaURL(value: unknown): string {
 function parseArticleBody(value: unknown): any[] {
   if (Array.isArray(value)) return value;
   const blocks: any[] = [];
+  let listItems: string[] = [];
+  const flushList = () => {
+    if (listItems.length) blocks.push({ tipo: "lista", itens: listItems });
+    listItems = [];
+  };
   for (const rawLine of String(value ?? "").split(/\r?\n/)) {
     const line = rawLine.trim();
-    if (!line) continue;
+    if (!line) { flushList(); continue; }
+    if (/^-\s+/.test(line)) {
+      listItems.push(line.replace(/^-\s+/, "").trim());
+      continue;
+    }
+    flushList();
     const marker = line[0];
     const content = line.slice(1).trim();
     if (marker === "¶") blocks.push({ tipo: "paragrafo", texto: content });
@@ -204,16 +214,24 @@ function parseArticleBody(value: unknown): any[] {
       });
     } else blocks.push({ tipo: "paragrafo", texto: line });
   }
+  flushList();
   return blocks;
+}
+
+function renderInline(value: unknown): string {
+  return escapeHTML(value ?? "").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 }
 
 function renderBlock(block: any): string {
   const type = String(block?.tipo ?? "");
-  const text = escapeHTML(block?.texto ?? "");
+  const text = renderInline(block?.texto ?? "");
   const caption = escapeHTML(block?.legenda ?? "");
   if (type === "titulo") return `<h2>${text}</h2>`;
   if (type === "citacao") return `<blockquote><p>${text}</p></blockquote>`;
   if (type === "paragrafo") return `<p>${text}</p>`;
+  if (type === "lista" && Array.isArray(block?.itens)) {
+    return `<ul>${block.itens.map((item: unknown) => `<li>${renderInline(item)}</li>`).join("")}</ul>`;
+  }
   if (type === "imagem" || type === "midia") {
     const original = String(block?.url ?? "");
     const youtubeId = type === "midia" ? getYouTubeId(original) : "";
@@ -248,9 +266,8 @@ function buildArticle(article: any, authorProfile: any): string {
   const category = escapeHTML(article.categoria);
   const coverOriginal = safeArticleAsset(article.imagem);
   const coverURL = coverOriginal ? normalizeMediaURL(coverOriginal) || coverOriginal : "";
-  const coverPath = coverURL ? (coverURL.startsWith("https://") ? new URL(coverURL).pathname.toLowerCase() : coverURL.split("?")[0].toLowerCase()) : "";
-  const isVideo = /\.(mp4|webm|ogg)$/.test(coverPath);
-  const caption = escapeHTML(article.legenda ?? "");
+  const coverVideo = String(article.video ?? "").trim();
+  const caption = escapeHTML(article.legendaVideo ?? article.legenda ?? "");
   const author = escapeHTML(authorProfile?.nome ?? "yuridakbrada");
   const dateParts = String(article.data).split("-");
   const months = ["", "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -262,11 +279,17 @@ function buildArticle(article: any, authorProfile: any): string {
   const body = parseArticleBody(article.corpo).map(renderBlock).join("\n");
   const sources = renderSources(article.fontes ?? []);
   let cover = "";
-  if (coverURL) {
-    if (isVideo) {
-      const type = coverPath.endsWith(".mp4") ? "video/mp4" : coverPath.endsWith(".webm") ? "video/webm" : "video/ogg";
-      cover = `<div class="image-wrapper"><div class="image"><video controls playsinline preload="metadata"><source src="${escapeHTML(coverURL)}" type="${type}">Seu navegador não suporta vídeo HTML5.</video></div>${caption ? `<div class="caption">${caption}</div>` : ""}</div>`;
-    } else cover = `<div class="image-wrapper"><div class="image"><img src="${escapeHTML(coverURL)}" alt="${caption}"></div>${caption ? `<div class="caption">${caption}</div>` : ""}</div>`;
+  if (coverVideo) {
+    cover = renderBlock({ tipo: "midia", url: coverVideo, legenda: article.legendaVideo ?? article.legenda ?? "" });
+  } else if (coverURL) {
+    // Compatibilidade com notícias antigas: antes o campo imagem também podia conter a mídia principal.
+    cover = renderBlock({ tipo: "imagem", url: coverURL, legenda: article.legenda ?? "" });
+    if (!cover) {
+      const legacyPath = coverURL.startsWith("https://") ? new URL(coverURL).pathname.toLowerCase() : coverURL.split("?")[0].toLowerCase();
+      if (/\.(mp4|webm|ogg)$/.test(legacyPath)) {
+        cover = renderBlock({ tipo: "midia", url: coverURL, legenda: article.legenda ?? "" });
+      }
+    }
   }
   return `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} | DashWatch</title>
@@ -354,11 +377,15 @@ function validArticleInput(article: any): string | null {
   if (!bodyBlocks.length || bodyBlocks.every(block => !String(block.texto ?? block.url ?? "").trim())) {
     return "Adicione o conteúdo da notícia.";
   }
-  if (article.imagem && !safeURL(article.imagem) && !isArticleAsset(article.imagem)) return "A imagem precisa ter um endereço HTTPS válido ou apontar para a pasta assets.";
+  if (article.imagem && !safeURL(article.imagem) && !isArticleAsset(article.imagem)) return "A miniatura precisa ter um endereço HTTPS válido ou apontar para a pasta assets.";
   if (article.imagem) {
     const rawImage = safeArticleAsset(article.imagem);
     const imagePath = rawImage.startsWith("https://") ? new URL(rawImage).pathname.toLowerCase() : rawImage.toLowerCase();
-    if (/\\.(mp4|webm|ogg)$/.test(imagePath)) return "A capa precisa ser uma imagem. Adicione o vídeo no corpo da notícia usando o símbolo ▶.";
+    if (/\.(mp4|webm|ogg)$/.test(imagePath)) return "O campo imagem do JSON aceita apenas miniaturas estáticas. Coloque o vídeo no campo de vídeo principal.";
+  }
+  if (article.video) {
+    const videoURL = String(article.video).trim();
+    if (!getYouTubeId(videoURL) && !normalizeMediaURL(videoURL)) return "O vídeo principal precisa ser um link do YouTube ou um arquivo de vídeo hospedado no GitHub.";
   }
   return null;
 }
@@ -480,6 +507,8 @@ Deno.serve(async (req: Request) => {
         hora: String(request.hora ?? ""),
         editado: true,
         imagem: catalogImage(request.imagem),
+        video: String(request.video ?? "").trim(),
+        legendaVideo: String(request.legendaVideo ?? "").trim(),
         tags: Array.isArray(request.tags) ? request.tags : [],
       };
       const updatedArticle = {
@@ -509,7 +538,8 @@ Deno.serve(async (req: Request) => {
     const entry = {
       titulo: request.titulo.trim(), descricao: request.descricao.trim(), categoria: request.categoria.trim(),
       autor: profile.nickname, autorNome: profile.nome, data: request.data, hora: String(request.hora ?? ""), url: articlePath,
-      imagem: catalogImage(request.imagem), tags: Array.isArray(request.tags) ? request.tags : [],
+      imagem: catalogImage(request.imagem), video: String(request.video ?? "").trim(),
+      legendaVideo: String(request.legendaVideo ?? "").trim(), tags: Array.isArray(request.tags) ? request.tags : [],
     };
     await saveGitHubFile(articlePath, buildArticle(request, profile), `Publica notícia: ${request.titulo}`);
     news.unshift(entry);
