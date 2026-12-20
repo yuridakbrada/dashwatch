@@ -432,19 +432,32 @@
       </div>
 
       <h2>Mídia principal da notícia</h2>
-      <p class="hint">O vídeo aparece no topo da notícia. A imagem é salva separadamente no campo <strong>imagem</strong> do noticias.json e será usada como miniatura no portal.</p>
+      <p class="hint">Escolha se o conteúdo principal será uma imagem ou um vídeo. Você pode colar uma URL ou enviar o arquivo diretamente pelo painel.</p>
 
-      <label for="cover-video">URL do vídeo principal</label>
-      <input id="cover-video" type="url"
-        placeholder="https://youtu.be/XXXXXXXXXXX ou link direto do vídeo">
+      <label for="cover-media-type">Tipo de mídia principal</label>
+      <select id="cover-media-type">
+        <option value="video">Vídeo</option>
+        <option value="imagem">Imagem</option>
+      </select>
 
-      <label for="cover-caption">Legenda do vídeo</label>
-      <input id="cover-caption"
-        placeholder="Descrição do vídeo">
+      <label for="cover-media-url">URL da mídia principal</label>
+      <input id="cover-media-url" type="url"
+        placeholder="Link do YouTube, vídeo hospedado ou imagem HTTPS">
 
-      <label for="cover-image">URL da imagem de miniatura (JSON)</label>
+      <div class="row" style="margin-top:12px;align-items:end">
+        <div>
+          <input id="cover-media-file" type="file" accept="video/mp4,video/webm,video/ogg,image/jpeg,image/png,image/webp,image/gif" hidden>
+          <button type="button" class="secondary" id="upload-media-button">Enviar arquivo do computador</button>
+        </div>
+        <div id="media-upload-status" class="status hidden" style="margin:0"></div>
+      </div>
+
+      <label for="cover-caption">Legenda da mídia</label>
+      <input id="cover-caption" placeholder="Descrição da imagem ou do vídeo">
+
+      <label for="cover-image">Miniatura do vídeo (opcional)</label>
       <input id="cover-image" type="url"
-        placeholder="https://exemplo.com/imagem.jpg">
+        placeholder="URL de uma imagem para a miniatura do vídeo">
 
       <h2>Corpo da notícia</h2>
       <p class="hint">
@@ -605,6 +618,73 @@
     return result;
   }
 
+  const mediaType = document.getElementById("cover-media-type");
+  const mediaFile = document.getElementById("cover-media-file");
+  const mediaUploadStatus = document.getElementById("media-upload-status");
+
+  function syncMediaInput() {
+    const isImage = mediaType.value === "imagem";
+    mediaFile.accept = isImage
+      ? "image/jpeg,image/png,image/webp,image/gif"
+      : "video/mp4,video/webm,video/ogg";
+    document.getElementById("cover-media-url").placeholder = isImage
+      ? "https://exemplo.com/imagem.jpg"
+      : "https://youtu.be/XXXXXXXXXXX ou URL de vídeo";
+    document.getElementById("cover-image").closest("label").textContent = "Miniatura do vídeo (opcional)";
+  }
+
+  mediaType.addEventListener("change", syncMediaInput);
+  syncMediaInput();
+
+  document.getElementById("upload-media-button").addEventListener("click", () => mediaFile.click());
+
+  mediaFile.addEventListener("change", async () => {
+    const file = mediaFile.files?.[0];
+    if (!file) return;
+    const expectedType = mediaType.value === "imagem" ? "image/" : "video/";
+    if (!file.type.startsWith(expectedType) ||
+        !["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/ogg"].includes(file.type)) {
+      showStatus(mediaUploadStatus, "O arquivo não corresponde ao tipo de mídia selecionado.", "error");
+      mediaFile.value = "";
+      return;
+    }
+    if (file.size > 100 * 1024 * 1024) {
+      showStatus(mediaUploadStatus, "O arquivo ultrapassa o limite de 100 MB do painel.", "error");
+      mediaFile.value = "";
+      return;
+    }
+
+    const uploadButton = document.getElementById("upload-media-button");
+    uploadButton.disabled = true;
+    uploadButton.textContent = "Enviando arquivo...";
+    showStatus(mediaUploadStatus, "Preparando o envio de " + file.name + "...");
+
+    try {
+      const signed = await callPublisher({
+        acao: "upload-url",
+        fileName: file.name,
+        contentType: file.type,
+        size: file.size
+      });
+      const { error } = await supabaseClient.storage
+        .from("midias-noticias")
+        .uploadToSignedUrl(signed.path, signed.token, file, {
+          contentType: file.type,
+          cacheControl: "3600"
+        });
+      if (error) throw error;
+
+      document.getElementById("cover-media-url").value = signed.publicUrl;
+      showStatus(mediaUploadStatus, "Arquivo enviado! A URL foi preenchida automaticamente.", "success");
+    } catch (error) {
+      showStatus(mediaUploadStatus, error.message || "Não foi possível enviar o arquivo.", "error");
+    } finally {
+      uploadButton.disabled = false;
+      uploadButton.textContent = "Enviar arquivo do computador";
+      mediaFile.value = "";
+    }
+  });
+
   async function loadNewsManagement() {
     try {
       const result = await callPublisher({ acao: "listar" });
@@ -668,9 +748,13 @@
       const coverMedia = cover?.querySelector("video source, iframe");
       const legacyImage = news.imagem || "";
       const legacyImageIsVideo = /\.(mp4|webm|ogg)(?:[?#]|$)/i.test(legacyImage);
-      set("cover-video", news.video || coverMedia?.getAttribute("src") || (legacyImageIsVideo ? legacyImage : ""));
-      set("cover-image", legacyImageIsVideo ? "" : legacyImage);
+      const mainVideo = news.video || coverMedia?.getAttribute("src") || (legacyImageIsVideo ? legacyImage : "");
+      const mainImage = !mainVideo && legacyImage && !legacyImageIsVideo ? legacyImage : "";
+      set("cover-media-type", mainVideo ? "video" : "imagem");
+      set("cover-media-url", mainVideo || mainImage);
+      set("cover-image", mainVideo && !legacyImageIsVideo ? legacyImage : "");
       set("cover-caption", news.legendaVideo || cover?.querySelector(".caption")?.textContent.trim() || "");
+      syncMediaInput();
       const bodyLines = [];
       const inlineText = node => Array.from(node.childNodes).map(child => {
         if (child.nodeType === Node.TEXT_NODE) return child.textContent;
@@ -707,6 +791,8 @@
 
   function cancelEditing() {
     editingURL = null; document.getElementById("news-form").reset();
+    syncMediaInput();
+    mediaUploadStatus.classList.add("hidden");
     document.getElementById("form-heading").textContent = "Publicar notícia";
     document.getElementById("publish-button").textContent = "Publicar notícia";
     document.getElementById("cancel-edit").classList.add("hidden"); setDateTime();
@@ -840,8 +926,12 @@
           categoria: document.getElementById("category").value,
           data: document.getElementById("date").value,
           hora: editingURL ? document.getElementById("time").value : publishClickedAt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", hour12: false }),
-          imagem: document.getElementById("cover-image").value.trim(),
-          video: document.getElementById("cover-video").value.trim(),
+          imagem: mediaType.value === "imagem"
+            ? document.getElementById("cover-media-url").value.trim()
+            : document.getElementById("cover-image").value.trim(),
+          video: mediaType.value === "video"
+            ? document.getElementById("cover-media-url").value.trim()
+            : "",
           legendaVideo: document.getElementById("cover-caption").value.trim(),
           corpo: getBlocks(),
           fontes: getSources(),
