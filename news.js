@@ -92,9 +92,9 @@ const DW_ARTICLE_SECTION = "../".repeat(Math.max(1, DW_ARTICLE_DEPTH - 1));
                     </div>
                     <div class="search-results" id="search-results" role="list" aria-live="polite"></div>
                 </div>
-                <button id="theme-toggle" aria-label="Alternar tema" title="Alternar tema" type="button"><img class="header-svg-icon theme-svg-icon" src="../../../assets/lua.svg" alt="" aria-hidden="true"></button>
-                <button id="ativar-notificacoes" type="button" aria-label="Ativar notificações" title="Ativar notificações"><img class="header-svg-icon" src="../../../assets/sino.svg" alt="" aria-hidden="true"></button>
-                <a id="apoia-se" class="header-support-link" href="https://apoia.se/dashwatch" aria-label="Apoie o DashWatch" title="Apoia-se"><img class="header-svg-icon support-svg-icon" src="../../../assets/moedas.svg" alt="" aria-hidden="true"></a>
+                <button id="theme-toggle" aria-label="Alternar tema" title="Alternar tema" type="button"><img class="header-svg-icon theme-svg-icon" src="${DW_ARTICLE_ROOT}assets/lua.svg" alt="" aria-hidden="true"></button>
+                <button id="ativar-notificacoes" type="button" aria-label="Ativar notificações" title="Ativar notificações"><img class="header-svg-icon" src="${DW_ARTICLE_ROOT}assets/sino.svg" alt="" aria-hidden="true"></button>
+                <a id="apoia-se" class="header-support-link" href="https://apoia.se/dashwatch" aria-label="Apoie o DashWatch" title="Apoia-se"><img class="header-svg-icon support-svg-icon" src="${DW_ARTICLE_ROOT}assets/moedas.svg" alt="" aria-hidden="true"></a>
             </div>
         </div>
     </div>
@@ -104,7 +104,7 @@ const DW_ARTICLE_SECTION = "../".repeat(Math.max(1, DW_ARTICLE_DEPTH - 1));
             <div class="dropdown">
                 <button class="dropdown-button" id="categoriesButton" aria-expanded="false" aria-controls="categoriesMenu">
                     CATEGORIAS
-                    <img class="arrow-icon" src="../../../assets/seta.svg" alt="" aria-hidden="true">
+                    <img class="arrow-icon" src="${DW_ARTICLE_ROOT}assets/seta.svg" alt="" aria-hidden="true">
                 </button>
                 <div class="dropdown-menu" id="categoriesMenu" hidden>
                     <a href="#" data-categoria="Competição">COMPETIÇÃO</a>
