@@ -257,36 +257,6 @@
       gap: 16px;
     }
 
-    .block {
-      position: relative;
-      margin-top: 14px;
-      padding: 17px;
-      border: 1px solid #343a46;
-      border-radius: 12px;
-      background: rgba(10,12,16,.55);
-    }
-
-    .block strong {
-      display: block;
-      margin-bottom: 12px;
-      color: #f1c2c4;
-      font-size: 13px;
-    }
-
-    .block textarea { min-height: 100px; }
-    .block button { margin-top: 12px; }
-
-    #blocks:empty::before {
-      content: "Nenhum bloco adicionado ainda. Use os botões abaixo para montar a notícia.";
-      display: block;
-      padding: 18px;
-      border: 1px dashed #3b414d;
-      border-radius: 10px;
-      color: #818a98;
-      font-size: 13px;
-      text-align: center;
-    }
-
     #publish-button {
       width: 100%;
       min-height: 52px;
@@ -503,32 +473,14 @@
 
       <h2>Corpo da notícia</h2>
       <p class="hint">
-        Adicione os blocos na ordem em que devem aparecer no artigo.
+        Escreva todo o conteúdo em um único campo. Use os símbolos no início de cada linha:
+        <strong>¶</strong> parágrafo · <strong>§</strong> título de seção · <strong>❝</strong> citação ·
+        <strong>▧</strong> imagem · <strong>▶</strong> vídeo. Linhas sem símbolo também serão parágrafos.
+        Separe os elementos com uma linha em branco. Para imagens e vídeos, use: símbolo + URL | legenda.
       </p>
-
-      <div id="blocks"></div>
-
-      <div style="margin-top:15px">
-        <button type="button" class="secondary" id="add-paragraph">
-          + Parágrafo
-        </button>
-
-        <button type="button" class="secondary" id="add-heading">
-          + Título
-        </button>
-
-        <button type="button" class="secondary" id="add-quote">
-          + Citação
-        </button>
-
-        <button type="button" class="secondary" id="add-image">
-          + Imagem
-        </button>
-
-        <button type="button" class="secondary" id="add-media">
-          + Vídeo / YouTube
-        </button>
-      </div>
+      <label for="article-body">Conteúdo da notícia</label>
+      <textarea id="article-body" required rows="18" style="min-height:420px"
+        placeholder="¶ Primeiro parágrafo da notícia...&#10;&#10;§ Título de seção&#10;&#10;¶ Outro parágrafo...&#10;&#10;❝ Uma citação importante...&#10;&#10;▧ https://exemplo.com/imagem.jpg | Legenda da imagem&#10;&#10;▶ https://youtu.be/XXXXXXXXXXX | Legenda do vídeo"></textarea>
 
       <h2>Fontes</h2>
 
@@ -570,7 +522,6 @@
   const dashboard = document.getElementById("dashboard");
   const loginStatus = document.getElementById("login-status");
   const publishStatus = document.getElementById("publish-status");
-  const blocksContainer = document.getElementById("blocks");
   const managementList = document.getElementById("news-management-list");
   const managementStatus = document.getElementById("manage-status");
   let editingURL = null;
@@ -660,21 +611,20 @@
       const coverMedia = cover?.querySelector("img, video source");
       set("cover", coverMedia?.getAttribute("src") || "");
       set("cover-caption", cover?.querySelector(".caption")?.textContent.trim() || "");
-      blocksContainer.replaceChildren();
+      const bodyLines = [];
       article.querySelectorAll(".body > *").forEach(node => {
-        if (node.matches("h2")) addBlock("titulo", "Título de seção", node.textContent.trim());
-        else if (node.matches("p")) addBlock("paragrafo", "Parágrafo", node.textContent.trim());
-        else if (node.matches("blockquote")) addBlock("citacao", "Citação", node.textContent.trim());
+        if (node.matches("h2")) bodyLines.push("§ " + node.textContent.trim());
+        else if (node.matches("blockquote")) bodyLines.push("❝ " + node.textContent.trim());
+        else if (node.matches("p")) bodyLines.push("¶ " + node.textContent.trim());
         else if (node.matches(".image-wrapper")) {
           const media = node.querySelector("img, video source, iframe");
           const url = media?.getAttribute("src") || "";
           const caption = node.querySelector(".caption")?.textContent.trim() || "";
-          const type = media?.tagName === "IFRAME" || media?.tagName === "VIDEO" ? "midia" : "imagem";
-          addBlock(type, type === "midia" ? "Vídeo / mídia" : "Imagem", url);
-          const fields = blocksContainer.lastElementChild.querySelectorAll("textarea, input");
-          fields[0].value = url; if (fields[1]) fields[1].value = caption;
+          const marker = media?.tagName === "IFRAME" || media?.tagName === "VIDEO" ? "▶" : "▧";
+          bodyLines.push(marker + " " + url + (caption ? " | " + caption : ""));
         }
       });
+      set("article-body", bodyLines.join("\\n\\n"));
       const sourceLinks = Array.from(article.querySelectorAll(".source a")).map(link => link.textContent.trim() + " | " + link.href);
       const sourceText = article.querySelector(".source")?.innerText || "";
       set("sources", sourceLinks.length ? sourceLinks.join("\n") : sourceText.replace(/^Fontes:\s*/i, "").trim());
@@ -688,7 +638,7 @@
   }
 
   function cancelEditing() {
-    editingURL = null; document.getElementById("news-form").reset(); blocksContainer.replaceChildren();
+    editingURL = null; document.getElementById("news-form").reset();
     document.getElementById("form-heading").textContent = "Publicar notícia";
     document.getElementById("publish-button").textContent = "Publicar notícia";
     document.getElementById("cancel-edit").classList.add("hidden"); setDateTime();
@@ -736,52 +686,27 @@
     await updateInterface();
   };
 
-  function addBlock(type, label, placeholder) {
-    const block = document.createElement("div");
-    block.className = "block";
-    block.dataset.type = type;
-
-    const heading = document.createElement("strong");
-    heading.textContent = label;
-
-    const textarea = document.createElement("textarea");
-    textarea.placeholder = placeholder;
-    textarea.required = true;
-
-    block.appendChild(heading);
-    block.appendChild(textarea);
-
-    if (type === "imagem" || type === "midia") {
-      const caption = document.createElement("input");
-      caption.placeholder = type === "midia" ? "Legenda do vídeo" : "Legenda da imagem";
-      caption.style.marginTop = "10px";
-      block.appendChild(caption);
+  function parseArticleBody(value) {
+    const blocks = [];
+    for (const rawLine of String(value ?? "").split(/\\r?\\n/)) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      const marker = line[0];
+      const content = line.slice(1).trim();
+      if (marker === "¶") blocks.push({ tipo: "paragrafo", texto: content });
+      else if (marker === "§") blocks.push({ tipo: "titulo", texto: content });
+      else if (marker === "❝") blocks.push({ tipo: "citacao", texto: content });
+      else if (marker === "▧" || marker === "▶") {
+        const separator = content.indexOf("|");
+        blocks.push({
+          tipo: marker === "▧" ? "imagem" : "midia",
+          url: (separator === -1 ? content : content.slice(0, separator)).trim(),
+          legenda: separator === -1 ? "" : content.slice(separator + 1).trim()
+        });
+      } else blocks.push({ tipo: "paragrafo", texto: line });
     }
-
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "secondary";
-    remove.textContent = "Remover bloco";
-    remove.onclick = () => block.remove();
-
-    block.appendChild(remove);
-    blocksContainer.appendChild(block);
+    return blocks;
   }
-
-  document.getElementById("add-paragraph").onclick =
-    () => addBlock("paragrafo", "Parágrafo", "Escreva o parágrafo...");
-
-  document.getElementById("add-heading").onclick =
-    () => addBlock("titulo", "Título de seção", "Título...");
-
-  document.getElementById("add-quote").onclick =
-    () => addBlock("citacao", "Citação", "Escreva a citação...");
-
-  document.getElementById("add-image").onclick =
-    () => addBlock("imagem", "Imagem", "Cole a URL HTTPS da imagem...");
-
-  document.getElementById("add-media").onclick =
-    () => addBlock("midia", "Vídeo / mídia", "Cole um link do YouTube ou URL raw do GitHub...");
 
   function getSources() {
     return document.getElementById("sources").value
@@ -801,28 +726,20 @@
   }
 
   function getBlocks() {
-    return Array.from(blocksContainer.children).map(block => {
-      const fields = block.querySelectorAll("textarea, input");
-
-      const result = {
-        tipo: block.dataset.type,
-        texto: fields[0].value.trim()
-      };
-
-      if (block.dataset.type === "imagem" || block.dataset.type === "midia") {
-        result.url = fields[0].value.trim();
-        result.legenda = fields[1].value.trim();
-        delete result.texto;
-      }
-
-      return result;
-    });
+    return parseArticleBody(document.getElementById("article-body").value);
   }
 
   document.getElementById("news-form").addEventListener(
     "submit",
     async event => {
       event.preventDefault();
+
+      // Captura o horário imediatamente quando o envio é acionado, antes de qualquer espera de rede.
+      const publishClickedAt = new Date();
+      if (!editingURL) {
+        const localClickedAt = new Date(publishClickedAt.getTime() - publishClickedAt.getTimezoneOffset() * 60000);
+        document.getElementById("date").value = localClickedAt.toISOString().slice(0, 10);
+      }
 
       const button = document.getElementById("publish-button");
       button.disabled = true;
@@ -843,7 +760,7 @@
           descricao: document.getElementById("description").value.trim(),
           categoria: document.getElementById("category").value,
           data: document.getElementById("date").value,
-          hora: document.getElementById("time").value,
+          hora: editingURL ? document.getElementById("time").value : publishClickedAt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", hour12: false }),
           imagem: document.getElementById("cover").value.trim(),
           legenda: document.getElementById("cover-caption").value.trim(),
           corpo: getBlocks(),
