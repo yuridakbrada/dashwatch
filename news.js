@@ -112,6 +112,7 @@ const DW_ARTICLE_SECTION = "../".repeat(Math.max(1, DW_ARTICLE_DEPTH - 1));
                     <a href="#" data-categoria="Comunidade">COMUNIDADE</a>
                     <a href="#" data-categoria="Atualizações">ATUALIZAÇÕES</a>
                     <a href="#" data-categoria="Ferramentas">FERRAMENTAS</a>
+                    <a href="#" data-categoria="Música">MÚSICA</a>
                 </div>
             </div>
         </div>
