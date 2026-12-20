@@ -739,6 +739,25 @@
       edit.onclick = () => loadArticleForEditing(news);
       actions.append(edit);
       if (isOwner) {
+        const localize = document.createElement("button");
+        localize.type = "button";
+        localize.className = "secondary";
+        localize.textContent = "Salvar mídias em /assets";
+        localize.onclick = async () => {
+          localize.disabled = true;
+          localize.textContent = "Salvando mídias...";
+          try {
+            const result = await callPublisher({ acao: "migrar_midias", url: news.url });
+            const skipped = Array.isArray(result.ignoradas) ? result.ignoradas.length : 0;
+            showStatus(managementStatus, result.mensagem + (skipped ? " " + skipped + " arquivo(s) externo(s) não foram migrados por não serem de uma origem compatível." : ""), skipped ? "error" : "success");
+            await loadNewsManagement();
+          } catch (error) {
+            showStatus(managementStatus, error.message || "Não foi possível salvar as mídias.", "error");
+            localize.disabled = false;
+            localize.textContent = "Salvar mídias em /assets";
+          }
+        };
+        actions.append(localize);
         const featured = document.createElement("select");
         featured.setAttribute("aria-label", "Posição no destaque para " + (news.titulo || ""));
         featured.innerHTML = '<option value="0">Sem destaque</option><option value="1">Destaque principal</option><option value="2">Destaque secundário 1</option><option value="3">Destaque secundário 2</option><option value="4">Destaque secundário 3</option><option value="5">Destaque secundário 4</option><option value="6">Destaque secundário 5</option>';
