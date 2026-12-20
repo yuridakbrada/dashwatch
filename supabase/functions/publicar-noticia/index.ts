@@ -311,7 +311,7 @@ function buildArticle(article: any, authorProfile: any): string {
     ? new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(editedDate)
     : "";
   const editedMeta = article.editado && editedAtISO
-    ? `<span class="dot">•</span><time class="edited-time" datetime="${editedAtISO}" data-edited-at>Editado em ${escapeHTML(editedAtFallback)}</time>`
+    ? ` <time class="edited-time" datetime="${editedAtISO}" data-edited-at>(editado em ${escapeHTML(editedAtFallback)})</time>`
     : "";
   const authorSlug = encodeURIComponent(String(authorProfile?.nickname ?? article.autor ?? "yuridakbrada").trim());
   const authorURL = `../../../autores/?autor=${authorSlug}`;
@@ -400,7 +400,7 @@ OneSignalDeferred.push(async function(OneSignal) {
 });
 </script>
 <main><article><a class="back" href="../../../index.html">← VOLTAR PARA O PORTAL</a><br><div class="category">${category}</div><h1>${title}</h1><p class="subtitle">${description}</p>
-<div class="info"><span>Publicado em ${formattedDate}${formattedTime ? ` às ${formattedTime}` : ""}</span>${editedMeta}<span class="dot">•</span><span>Por <strong><a href="${authorURL}">${author}</a></strong></span></div>
+<div class="info"><span>Publicado em ${formattedDate}${formattedTime ? ` às ${formattedTime}` : ""}${editedMeta}</span><span class="dot">•</span><span>Por <strong><a href="${authorURL}">${author}</a></strong></span></div>
 ${cover}<div class="body">${body}</div>${sources}</article></main>
 <footer><strong>DashWatch</strong><br>Notícias de Geometry Dash · ${dateParts[0]}</footer><script src="../../../news.js"></script>
 <script>
