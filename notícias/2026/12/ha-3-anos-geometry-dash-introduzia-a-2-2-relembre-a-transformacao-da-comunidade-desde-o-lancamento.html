@@ -264,23 +264,22 @@ OneSignalDeferred.push(async function(OneSignal) {
   if (!editedElement) return;
   const editedDate = new Date(editedElement.dateTime);
   if (Number.isNaN(editedDate.getTime())) return;
-  const relative = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" });
   const units = [
-    { name: "year", seconds: 31536000 },
-    { name: "month", seconds: 2592000 },
-    { name: "day", seconds: 86400 },
-    { name: "hour", seconds: 3600 },
-    { name: "minute", seconds: 60 }
+    { seconds: 31536000, singular: "ano", plural: "anos" },
+    { seconds: 2592000, singular: "mês", plural: "meses" },
+    { seconds: 86400, singular: "dia", plural: "dias" },
+    { seconds: 3600, singular: "hora", plural: "horas" },
+    { seconds: 60, singular: "minuto", plural: "minutos" }
   ];
   function refreshEditedTime() {
-    const elapsed = Math.max(0, Math.floor((Date.now() - editedDate.getTime()) / 1000));
+    const elapsed = Math.floor((Date.now() - editedDate.getTime()) / 1000);
     if (elapsed < 60) {
-      editedElement.textContent = "agora";
+      editedElement.textContent = elapsed < 0 ? "agora" : "menos de 1 minuto";
       return;
     }
     const unit = units.find(item => elapsed >= item.seconds) || units[units.length - 1];
     const amount = Math.floor(elapsed / unit.seconds);
-    editedElement.textContent = relative.format(-amount, unit.name).replace(/^há\\s*/, "");
+    editedElement.textContent = amount + " " + (amount === 1 ? unit.singular : unit.plural);
   }
   refreshEditedTime();
   window.setInterval(refreshEditedTime, 60000);
