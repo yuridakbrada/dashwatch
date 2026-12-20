@@ -184,6 +184,29 @@ function normalizeMediaURL(value: unknown): string {
   } catch { return ""; }
 }
 
+function parseArticleBody(value: unknown): any[] {
+  if (Array.isArray(value)) return value;
+  const blocks: any[] = [];
+  for (const rawLine of String(value ?? "").split(/\\r?\\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const marker = line[0];
+    const content = line.slice(1).trim();
+    if (marker === "¶") blocks.push({ tipo: "paragrafo", texto: content });
+    else if (marker === "§") blocks.push({ tipo: "titulo", texto: content });
+    else if (marker === "❝") blocks.push({ tipo: "citacao", texto: content });
+    else if (marker === "▧" || marker === "▶") {
+      const separator = content.indexOf("|");
+      blocks.push({
+        tipo: marker === "▧" ? "imagem" : "midia",
+        url: (separator === -1 ? content : content.slice(0, separator)).trim(),
+        legenda: separator === -1 ? "" : content.slice(separator + 1).trim()
+      });
+    } else blocks.push({ tipo: "paragrafo", texto: line });
+  }
+  return blocks;
+}
+
 function renderBlock(block: any): string {
   const type = String(block?.tipo ?? "");
   const text = escapeHTML(block?.texto ?? "");
@@ -236,7 +259,7 @@ function buildArticle(article: any, authorProfile: any): string {
   const editedLabel = article.editado ? " (editado)" : "";
   const authorSlug = encodeURIComponent(String(authorProfile?.nickname ?? article.autor ?? "yuridakbrada").trim());
   const authorURL = `../../../autores/?autor=${authorSlug}`;
-  const body = Array.isArray(article.corpo) ? article.corpo.map(renderBlock).join("\n") : "";
+  const body = parseArticleBody(article.corpo).map(renderBlock).join("\n");
   const sources = renderSources(article.fontes ?? []);
   let cover = "";
   if (coverURL) {
@@ -326,6 +349,10 @@ function validArticleInput(article: any): string | null {
       typeof article.categoria !== "string" || !article.categoria.trim() ||
       !/^\d{4}-\d{2}-\d{2}$/.test(String(article.data))) {
     return "Preencha título, descrição, categoria e data corretamente.";
+  }
+  const bodyBlocks = parseArticleBody(article.corpo);
+  if (!bodyBlocks.length || bodyBlocks.every(block => !String(block.texto ?? block.url ?? "").trim())) {
+    return "Adicione o conteúdo da notícia.";
   }
   if (article.imagem && !safeURL(article.imagem) && !isArticleAsset(article.imagem)) return "A imagem precisa ter um endereço HTTPS válido ou apontar para a pasta assets.";
   return null;
