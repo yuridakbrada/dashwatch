@@ -8,6 +8,11 @@ function dwStorageSet(key, value) {
     catch (error) { console.warn("[DashWatch] Não foi possível salvar no armazenamento local:", error); return false; }
 }
 
+/* Caminhos relativos para notícias antigas (ano/mês) e novas (ano/mês/dia). */
+const DW_ARTICLE_DEPTH = Math.max(3, location.pathname.split("/").filter(Boolean).length - 1);
+const DW_ARTICLE_ROOT = "../".repeat(DW_ARTICLE_DEPTH);
+const DW_ARTICLE_SECTION = "../".repeat(Math.max(1, DW_ARTICLE_DEPTH - 1));
+
 /* Padronização global das páginas de notícias com a estrutura real do index.html. */
 (function normalizeArticleLayout() {
     // Remove os estilos antigos embutidos e garante o CSS editorial atual em todas as notícias.
@@ -16,7 +21,7 @@ function dwStorageSet(key, value) {
     if (!articleStyles) {
         articleStyles = document.createElement("link");
         articleStyles.rel = "stylesheet";
-        articleStyles.href = "../../article.css";
+        articleStyles.href = DW_ARTICLE_SECTION + "article.css";
         document.head.appendChild(articleStyles);
     }
 
@@ -25,7 +30,7 @@ function dwStorageSet(key, value) {
     if (!homeStyles) {
         homeStyles = document.createElement("link");
         homeStyles.rel = "stylesheet";
-        homeStyles.href = "../../../style.css";
+        homeStyles.href = DW_ARTICLE_ROOT + "style.css";
         document.head.appendChild(homeStyles);
     } else {
         homeStyles.remove();
@@ -60,7 +65,7 @@ function dwStorageSet(key, value) {
         groupBar.innerHTML = `
             <div class="group-bar-inner">
                                 <div class="group-projects">
-                    <a class="group-project group-project-dashwatch active" href="../../../" aria-current="page">DASH<span>WATCH</span></a>
+                    <a class="group-project group-project-dashwatch active" href="${DW_ARTICLE_ROOT}" aria-current="page">DASH<span>WATCH</span></a>
                     <span class="group-project group-project-quadros" title="QUADROS. — revista em desenvolvimento">QUADROS.</span>
                 </div>
             </div>`;
@@ -74,7 +79,7 @@ function dwStorageSet(key, value) {
     <div class="header-top">
         <div class="header-inner">
             <div class="brand-block">
-                <a href="../../../index.html" class="logo" aria-label="DashWatch">
+                <a href="${DW_ARTICLE_ROOT}index.html" class="logo" aria-label="DashWatch">
                     DASH<span>WATCH</span>
                 </a>
                 <div class="masthead-tagline">Notícia em sua mão!</div>
@@ -82,7 +87,7 @@ function dwStorageSet(key, value) {
             <div class="header-actions">
                 <div class="search-control">
                     <div class="search-box">
-                        <img class="header-svg-icon search-svg-icon" src="../../../assets/pesquisa.svg" alt="" aria-hidden="true">
+                        <img class="header-svg-icon search-svg-icon" src="${DW_ARTICLE_ROOT}assets/pesquisa.svg" alt="" aria-hidden="true">
                         <input type="search" id="search-input" placeholder="Pesquisar notícias..." aria-label="Pesquisar notícias" autocomplete="off">
                     </div>
                     <div class="search-results" id="search-results" role="list" aria-live="polite"></div>
@@ -95,7 +100,7 @@ function dwStorageSet(key, value) {
     </div>
     <nav class="main-nav">
         <div class="nav-inner">
-            <a href="../../../index.html#destaque">DESTAQUE</a>
+            <a href="${DW_ARTICLE_ROOT}index.html#destaque">DESTAQUE</a>
             <div class="dropdown">
                 <button class="dropdown-button" id="categoriesButton" aria-expanded="false" aria-controls="categoriesMenu">
                     CATEGORIAS
@@ -150,7 +155,7 @@ function applyArticleTheme(theme) {
     const dark = theme === "dark";
     document.body.classList.toggle("dark-mode", dark);
     const icon = themeToggle?.querySelector("img");
-    if (icon) icon.src = "../../../assets/" + (dark ? "sol.svg" : "lua.svg");
+    if (icon) icon.src = DW_ARTICLE_ROOT + "assets/" + (dark ? "sol.svg" : "lua.svg");
     themeToggle?.setAttribute("aria-label", dark ? "Ativar tema claro" : "Ativar tema escuro");
 }
 applyArticleTheme(dwStorageGet("theme") === "dark" ? "dark" : "light");
@@ -181,7 +186,7 @@ document.addEventListener("keydown", event => {
 });
 
 let articleNews = [];
-fetch("../../../noticias.json")
+fetch(DW_ARTICLE_ROOT + "noticias.json")
     .then(response => response.ok ? response.json() : [])
     .then(items => {
         articleNews = Array.isArray(items) ? items : [];
@@ -223,7 +228,7 @@ fetch("../../../noticias.json")
                 authorStrong.replaceWith(authorLink);
                 authorLink.appendChild(authorStrong);
             }
-            authorLink.href = "../../../autores/?autor=" + encodeURIComponent(currentArticle.autor);
+            authorLink.href = DW_ARTICLE_ROOT + "autores/?autor=" + encodeURIComponent(currentArticle.autor);
         }
     })
     .catch(() => { articleNews = []; });
@@ -241,7 +246,7 @@ function inserirTop50Pointercrate() {
     faixa.innerHTML = '<div class="pointercrate-ranking-heading"><h2>Top 50 Rated+</h2><a href="https://pointercrate.com/ratedplus/" target="_blank" rel="noopener noreferrer">VER RATED+ ↗</a></div><div class="pointercrate-marquee" aria-label="Top 50 Rated+ em movimento contínuo"><div class="pointercrate-track"></div></div>';
     category.insertAdjacentElement("beforebegin", faixa);
 
-    fetch("../../../competicao/top50.json")
+    fetch(DW_ARTICLE_ROOT + "competicao/top50.json")
         .then(response => {
             if (!response.ok) throw new Error("Falha ao carregar o Top 50.");
             return response.json();
@@ -324,8 +329,8 @@ function renderArticleSearch(items) {
         return;
     }
     searchResults.innerHTML = items.slice(0, 8).map(item => {
-        const image = item.imagem ? '<img src="../../../' + item.imagem.replace(/^\/+/, "") + '" alt="">' : "";
-        const href = "../../../" + String(item.url || "").replace(/^\/+/, "");
+        const image = item.imagem ? '<img src="' + DW_ARTICLE_ROOT + item.imagem.replace(/^\/+/, "") + '" alt="">' : "";
+        const href = DW_ARTICLE_ROOT + String(item.url || "").replace(/^\/+/, "");
         const title = String(item.titulo || "Sem título").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]));
         const category = String(item.categoria || "GERAL").replace(/[&<>"']/g, "");
         return '<article class="search-result"><a class="search-result-link" href="' + href + '">' + image +
