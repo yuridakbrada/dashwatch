@@ -311,8 +311,8 @@ function buildArticle(article: any, authorProfile: any): string {
     ? new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(editedDate)
     : "";
   const editedMeta = article.editado && editedAtISO
-    ? ` <time class="edited-time" datetime="${editedAtISO}" data-edited-at>(editado em ${escapeHTML(editedAtFallback)})</time>`
-    : "";
+    ? ` <span class="edited-label">(editado há <time class="edited-time" datetime="${editedAtISO}" data-edited-at>${escapeHTML(editedAtFallback)}</time>)</span>`
+    : article.editado ? " (editado)" : "";
   const authorSlug = encodeURIComponent(String(authorProfile?.nickname ?? article.autor ?? "yuridakbrada").trim());
   const authorURL = `../../../autores/?autor=${authorSlug}`;
   const body = parseArticleBody(article.corpo).map(renderBlock).join("\n");
@@ -420,12 +420,12 @@ ${cover}<div class="body">${body}</div>${sources}</article></main>
   function refreshEditedTime() {
     const elapsed = Math.max(0, Math.floor((Date.now() - editedDate.getTime()) / 1000));
     if (elapsed < 60) {
-      editedElement.textContent = "Editado agora";
+      editedElement.textContent = "agora";
       return;
     }
     const unit = units.find(item => elapsed >= item.seconds) || units[units.length - 1];
     const amount = Math.floor(elapsed / unit.seconds);
-    editedElement.textContent = "Editado " + relative.format(-amount, unit.name);
+    editedElement.textContent = relative.format(-amount, unit.name).replace(/^há\\s*/, "");
   }
   refreshEditedTime();
   window.setInterval(refreshEditedTime, 60000);
