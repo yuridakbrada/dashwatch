@@ -385,7 +385,12 @@ function validArticleInput(article: any): string | null {
   }
   if (article.video) {
     const videoURL = String(article.video).trim();
-    if (!getYouTubeId(videoURL) && !normalizeMediaURL(videoURL)) return "O vídeo principal precisa ser um link do YouTube ou um arquivo de vídeo hospedado no GitHub.";
+    const youtubeId = getYouTubeId(videoURL);
+    const hostedVideo = normalizeMediaURL(videoURL);
+    const hostedPath = hostedVideo ? new URL(hostedVideo).pathname.toLowerCase() : "";
+    if (!youtubeId && (!hostedVideo || !/\.(mp4|webm|ogg)$/.test(hostedPath))) {
+      return "O vídeo principal precisa ser um link do YouTube ou um arquivo MP4, WebM ou OGG hospedado no GitHub.";
+    }
   }
   return null;
 }
