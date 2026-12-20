@@ -666,8 +666,10 @@
       set("date", news.data); set("time", news.hora);
       const cover = article.querySelector(":scope > .image-wrapper");
       const coverMedia = cover?.querySelector("video source, iframe");
-      set("cover-video", news.video || coverMedia?.getAttribute("src") || "");
-      set("cover-image", news.imagem || "");
+      const legacyImage = news.imagem || "";
+      const legacyImageIsVideo = /\.(mp4|webm|ogg)(?:[?#]|$)/i.test(legacyImage);
+      set("cover-video", news.video || coverMedia?.getAttribute("src") || (legacyImageIsVideo ? legacyImage : ""));
+      set("cover-image", legacyImageIsVideo ? "" : legacyImage);
       set("cover-caption", news.legendaVideo || cover?.querySelector(".caption")?.textContent.trim() || "");
       const bodyLines = [];
       const inlineText = node => Array.from(node.childNodes).map(child => {
