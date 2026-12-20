@@ -630,6 +630,8 @@
     document.getElementById("cover-media-url").placeholder = isImage
       ? "https://exemplo.com/imagem.jpg"
       : "https://youtu.be/XXXXXXXXXXX ou URL de vídeo";
+    document.querySelector('label[for="cover-image"]').classList.toggle("hidden", isImage);
+    document.getElementById("cover-image").classList.toggle("hidden", isImage);
   }
 
   mediaType.addEventListener("change", syncMediaInput);
