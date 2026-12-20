@@ -180,7 +180,12 @@ function normalizeMediaURL(value: unknown): string {
       url.pathname = `/${match[1]}/${match[2]}/${match[3]}/${match[4]}`;
       return url.href;
     }
-    return url.hostname === "raw.githubusercontent.com" ? url.href : "";
+    if (url.hostname === "raw.githubusercontent.com") return url.href;
+    const storageHost = new URL(SUPABASE_URL).hostname;
+    if (url.hostname === storageHost && url.pathname.startsWith("/storage/v1/object/public/midias-noticias/")) {
+      return url.href;
+    }
+    return "";
   } catch { return ""; }
 }
 
@@ -389,7 +394,7 @@ function validArticleInput(article: any): string | null {
     const hostedVideo = normalizeMediaURL(videoURL);
     const hostedPath = hostedVideo ? new URL(hostedVideo).pathname.toLowerCase() : "";
     if (!youtubeId && (!hostedVideo || !/\.(mp4|webm|ogg)$/.test(hostedPath))) {
-      return "O vídeo principal precisa ser um link do YouTube ou um arquivo MP4, WebM ou OGG hospedado no GitHub.";
+      return "O vídeo principal precisa ser um link do YouTube ou um arquivo MP4, WebM ou OGG hospedado no GitHub ou no Supabase Storage.";
     }
   }
   return null;
@@ -463,6 +468,51 @@ Deno.serve(async (req: Request) => {
 
     if (!profile) {
       return jsonResponse({ erro: "Sua conta ainda não foi autorizada. Envie o ID exibido no painel ao responsável pelo DashWatch." }, 403, headers);
+    }
+
+    if (action === "upload-url") {
+      const contentType = String(request.contentType ?? "").toLowerCase();
+      const extensionByType: Record<string, string> = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp",
+        "image/gif": "gif",
+        "video/mp4": "mp4",
+        "video/webm": "webm",
+        "video/ogg": "ogg",
+      };
+      const extension = extensionByType[contentType];
+      const fileSize = Number(request.size);
+      if (!extension) return jsonResponse({ erro: "Formato não permitido. Use JPG, PNG, WebP, GIF, MP4, WebM ou OGG." }, 400, headers);
+      if (!Number.isFinite(fileSize) || fileSize <= 0 || fileSize > 100 * 1024 * 1024) {
+        return jsonResponse({ erro: "O arquivo precisa ter até 100 MB." }, 400, headers);
+      }
+
+      let secretKey = "";
+      try {
+        const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+        secretKey = String(secretKeys.default ?? Object.values(secretKeys)[0] ?? "");
+      } catch {}
+      if (!secretKey) {
+        secretKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SECRET_KEY") || "";
+      }
+      if (!secretKey) throw new Error("A chave privada do Supabase não está disponível para gerar o envio seguro.");
+
+      const objectPath = `${user.id}/${crypto.randomUUID()}.${extension}`;
+      const storageURL = `${SUPABASE_URL}/storage/v1/object/upload/sign/midias-noticias/${objectPath}`;
+      const storageHeaders: Record<string, string> = { "apikey": secretKey };
+      if (secretKey.startsWith("eyJ")) storageHeaders["Authorization"] = `Bearer ${secretKey}`;
+      const signedResponse = await fetch(storageURL, { method: "POST", headers: storageHeaders });
+      const signedData = await signedResponse.json().catch(() => ({}));
+      if (!signedResponse.ok) {
+        console.error("Falha ao criar URL assinada do Storage:", signedData);
+        return jsonResponse({ erro: "O Supabase não conseguiu preparar o envio do arquivo." }, 502, headers);
+      }
+      const signedPath = String(signedData.url ?? signedData.signedUrl ?? "");
+      const token = String(signedData.token ?? (signedPath ? new URL(signedPath, SUPABASE_URL).searchParams.get("token") : "") ?? "");
+      if (!token) throw new Error("O Supabase não retornou o token de envio.");
+      const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/midias-noticias/${objectPath}`;
+      return jsonResponse({ sucesso: true, path: objectPath, token, publicUrl }, 200, headers);
     }
 
     if (action === "listar") {
