@@ -287,8 +287,8 @@ function buildArticle(article: any, authorProfile: any): string {
   if (coverVideo) {
     cover = renderBlock({ tipo: "midia", url: coverVideo, legenda: article.legendaVideo ?? article.legenda ?? "" });
   } else if (coverURL) {
-    // Compatibilidade com notícias antigas: antes o campo imagem também podia conter a mídia principal.
-    cover = renderBlock({ tipo: "imagem", url: coverURL, legenda: article.legenda ?? "" });
+    // A imagem também pode ser a mídia principal da notícia.
+    cover = renderBlock({ tipo: "imagem", url: coverURL, legenda: article.legendaVideo ?? article.legenda ?? "" });
     if (!cover) {
       const legacyPath = coverURL.startsWith("https://") ? new URL(coverURL).pathname.toLowerCase() : coverURL.split("?")[0].toLowerCase();
       if (/\.(mp4|webm|ogg)$/.test(legacyPath)) {
