@@ -305,7 +305,14 @@ function buildArticle(article: any, authorProfile: any): string {
   const months = ["", "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   const formattedDate = dateParts.length === 3 ? `${dateParts[2]} de ${months[Number(dateParts[1])] ?? ""} de ${dateParts[0]}` : article.data;
   const formattedTime = /^\d{2}:\d{2}$/.test(String(article.hora ?? "")) ? String(article.hora) : "";
-  const editedLabel = article.editado ? " (editado)" : "";
+  const editedDate = article.ultimaEdicao ? new Date(article.ultimaEdicao) : null;
+  const editedAtISO = editedDate && Number.isFinite(editedDate.getTime()) ? editedDate.toISOString() : "";
+  const editedAtFallback = editedAtISO
+    ? new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(editedDate)
+    : "";
+  const editedMeta = article.editado && editedAtISO
+    ? `<span class="dot">•</span><time class="edited-time" datetime="${editedAtISO}" data-edited-at>Editado em ${escapeHTML(editedAtFallback)}</time>`
+    : "";
   const authorSlug = encodeURIComponent(String(authorProfile?.nickname ?? article.autor ?? "yuridakbrada").trim());
   const authorURL = `../../../autores/?autor=${authorSlug}`;
   const body = parseArticleBody(article.corpo).map(renderBlock).join("\n");
@@ -393,9 +400,37 @@ OneSignalDeferred.push(async function(OneSignal) {
 });
 </script>
 <main><article><a class="back" href="../../../index.html">← VOLTAR PARA O PORTAL</a><br><div class="category">${category}</div><h1>${title}</h1><p class="subtitle">${description}</p>
-<div class="info"><span>Publicado em ${formattedDate}${formattedTime ? ` às ${formattedTime}` : ""}${editedLabel}</span><span class="dot">•</span><span>Por <strong><a href="${authorURL}">${author}</a></strong></span></div>
+<div class="info"><span>Publicado em ${formattedDate}${formattedTime ? ` às ${formattedTime}` : ""}</span>${editedMeta}<span class="dot">•</span><span>Por <strong><a href="${authorURL}">${author}</a></strong></span></div>
 ${cover}<div class="body">${body}</div>${sources}</article></main>
-<footer><strong>DashWatch</strong><br>Notícias de Geometry Dash · ${dateParts[0]}</footer><script src="../../../news.js"></script></body></html>`;
+<footer><strong>DashWatch</strong><br>Notícias de Geometry Dash · ${dateParts[0]}</footer><script src="../../../news.js"></script>
+<script>
+(() => {
+  const editedElement = document.querySelector("[data-edited-at]");
+  if (!editedElement) return;
+  const editedDate = new Date(editedElement.dateTime);
+  if (Number.isNaN(editedDate.getTime())) return;
+  const relative = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" });
+  const units = [
+    { name: "year", seconds: 31536000 },
+    { name: "month", seconds: 2592000 },
+    { name: "day", seconds: 86400 },
+    { name: "hour", seconds: 3600 },
+    { name: "minute", seconds: 60 }
+  ];
+  function refreshEditedTime() {
+    const elapsed = Math.max(0, Math.floor((Date.now() - editedDate.getTime()) / 1000));
+    if (elapsed < 60) {
+      editedElement.textContent = "Editado agora";
+      return;
+    }
+    const unit = units.find(item => elapsed >= item.seconds) || units[units.length - 1];
+    const amount = Math.floor(elapsed / unit.seconds);
+    editedElement.textContent = "Editado " + relative.format(-amount, unit.name);
+  }
+  refreshEditedTime();
+  window.setInterval(refreshEditedTime, 60000);
+})();
+</script></body></html>`;
 }
 
 function validArticleInput(article: any): string | null {
@@ -580,6 +615,7 @@ Deno.serve(async (req: Request) => {
         data: request.data,
         hora: String(request.hora ?? ""),
         editado: true,
+        ultimaEdicao: new Date().toISOString(),
         imagem: catalogImage(request.imagem),
         video: String(request.video ?? "").trim(),
         legendaVideo: String(request.legendaVideo ?? "").trim(),
