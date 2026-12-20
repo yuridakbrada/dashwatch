@@ -146,7 +146,7 @@
     #login-panel { max-width: 620px; margin: 35px auto; }
     #dashboard { display: grid; gap: 3px; }
 
-    #dashboard > .panel:first-child {
+    #dashboard > .dashboard-account-panel {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -155,7 +155,7 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
     }
-    #dashboard > .panel:first-child p { margin: 0; font-size: 12px; }
+    #dashboard > .dashboard-account-panel p { margin: 0; font-size: 12px; }
     #user-email { color: var(--text); font-size: 13px; overflow-wrap: anywhere; }
     #logout { margin-left: auto; }
 
@@ -289,6 +289,53 @@
     .management-actions button { min-height: 39px; padding: 9px 14px; white-space: nowrap; }
     #news-management-list > p { padding: 16px 0; text-align: center; }
 
+
+    /* Acabamento do painel */
+    body { background: var(--surface); padding-top: 18px; }
+    header { padding: 16px 0 20px; }
+    #dashboard { gap: 16px; }
+    .panel {
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--text);
+      border-radius: 12px;
+      box-shadow: 0 7px 24px rgba(0,0,0,.055);
+    }
+    body.dark-mode .panel { box-shadow: 0 7px 24px rgba(0,0,0,.24); }
+    #news-form { display: block; }
+    h2 {
+      margin-top: 30px;
+      padding: 0 0 10px 12px;
+      border-bottom: 1px solid var(--border);
+      border-left: 3px solid var(--red);
+      font-size: 22px;
+    }
+    input, textarea, select { border-radius: 7px; }
+    button { border-radius: 7px; }
+    .management-item {
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+    }
+    .management-item:hover { border-color: var(--red); background: var(--background); }
+    #dashboard > .dashboard-account-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px 12px;
+      padding: 16px 20px;
+      background: var(--background);
+      border-top: 1px solid var(--border);
+    }
+    #dashboard > .dashboard-account-panel p { margin: 0; font-size: 12px; }
+    @media (max-width: 680px) {
+      body { padding: 10px 14px 45px; }
+      #dashboard { gap: 12px; }
+      .panel { border-radius: 9px; }
+    }
+
     @media (max-width: 680px) {
       body { padding: 0 14px 45px; }
       header { margin-bottom: 20px; padding: 15px 0 18px; }
@@ -302,7 +349,7 @@
       .management-actions { width: 100%; justify-content: stretch; }
       .management-actions button { flex: 1; }
       .management-actions select { flex: 1 1 100%; min-width: 0; }
-      #dashboard > .panel:first-child { align-items: flex-start; }
+      #dashboard > .dashboard-account-panel { align-items: flex-start; }
       #logout { margin-left: auto; }
       #news-form .row:last-of-type { gap: 10px; }
     }
@@ -428,7 +475,7 @@
     </form>
 
 
-    <div class="panel">
+    <div class="panel dashboard-account-panel">
       <p>Autenticado como:</p>
       <strong id="user-email"></strong>
       <button id="logout" class="secondary" style="float:right">
