@@ -664,7 +664,7 @@
         "Authorization": "Bearer " + data.session.access_token,
         "apikey": SUPABASE_KEY,
         "Content-Type": file.type,
-        "x-upload-action": "upload-asset",
+        "x-upload-action": "upload-release",
         "x-file-name": encodeURIComponent(file.name),
         "x-file-size": String(file.size)
       },
@@ -685,7 +685,7 @@
     try {
       const url = await uploadFileToGitHub(file, mediaUploadStatus);
       document.getElementById("cover-media-url").value = url;
-      showStatus(mediaUploadStatus, "Arquivo salvo em /assets/noticias/. URL preenchida automaticamente.", "success");
+      showStatus(mediaUploadStatus, "Arquivo salvo na biblioteca de mídias. URL preenchida automaticamente.", "success");
     } catch (error) {
       showStatus(mediaUploadStatus, error.message || "Não foi possível enviar o arquivo.", "error");
     } finally {
@@ -706,7 +706,7 @@
       if (!file.type.startsWith("image/")) throw new Error("A miniatura precisa ser uma imagem.");
       const url = await uploadFileToGitHub(file, thumbnailUploadStatus);
       document.getElementById("cover-image").value = url;
-      showStatus(thumbnailUploadStatus, "Miniatura salva em /assets/noticias/.", "success");
+      showStatus(thumbnailUploadStatus, "Miniatura salva na biblioteca de mídias.", "success");
     } catch (error) {
       showStatus(thumbnailUploadStatus, error.message || "Não foi possível enviar a miniatura.", "error");
     } finally {
