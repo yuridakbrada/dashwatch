@@ -187,7 +187,7 @@ function normalizeMediaURL(value: unknown): string {
 function parseArticleBody(value: unknown): any[] {
   if (Array.isArray(value)) return value;
   const blocks: any[] = [];
-  for (const rawLine of String(value ?? "").split(/\\r?\\n/)) {
+  for (const rawLine of String(value ?? "").split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line) continue;
     const marker = line[0];
