@@ -355,6 +355,11 @@ function validArticleInput(article: any): string | null {
     return "Adicione o conteúdo da notícia.";
   }
   if (article.imagem && !safeURL(article.imagem) && !isArticleAsset(article.imagem)) return "A imagem precisa ter um endereço HTTPS válido ou apontar para a pasta assets.";
+  if (article.imagem) {
+    const rawImage = safeArticleAsset(article.imagem);
+    const imagePath = rawImage.startsWith("https://") ? new URL(rawImage).pathname.toLowerCase() : rawImage.toLowerCase();
+    if (/\\.(mp4|webm|ogg)$/.test(imagePath)) return "A capa precisa ser uma imagem. Adicione o vídeo no corpo da notícia usando o símbolo ▶.";
+  }
   return null;
 }
 
@@ -475,6 +480,8 @@ Deno.serve(async (req: Request) => {
         hora: String(request.hora ?? ""),
         editado: true,
         imagem: catalogImage(request.imagem),
+        corpo: parseArticleBody(request.corpo),
+        fontes: Array.isArray(request.fontes) ? request.fontes : [],
         tags: Array.isArray(request.tags) ? request.tags : [],
       };
       const html = buildArticle(updatedEntry, articleAuthor);
