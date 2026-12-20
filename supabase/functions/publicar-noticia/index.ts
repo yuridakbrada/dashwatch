@@ -12,7 +12,7 @@ const allowedOrigins = ["https://dashwatch.news", "https://www.dashwatch.news"];
 function corsHeaders(origin: string | null) {
   return {
     "Access-Control-Allow-Origin": origin && allowedOrigins.includes(origin) ? origin : "https://dashwatch.news",
-    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-upload-action, x-file-name",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
   };
@@ -91,6 +91,31 @@ async function getGitHubFile(path: string) {
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`GitHub não conseguiu ler ${path}: ${response.status}`);
   return await response.json();
+}
+
+async function getOrCreateMediaRelease() {
+  const tag = "dashwatch-media";
+  const base = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases`;
+  let response = await fetch(`${base}/tags/${tag}`, { headers: githubHeaders() });
+  if (response.status === 404) {
+    response = await fetch(base, {
+      method: "POST",
+      headers: { ...githubHeaders(), "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tag_name: tag,
+        target_commitish: GITHUB_BRANCH,
+        name: "Mídias do DashWatch",
+        body: "Arquivos de imagem e vídeo utilizados nas notícias do DashWatch.",
+        draft: false,
+        prerelease: true,
+      }),
+    });
+    if (response.status === 422) response = await fetch(`${base}/tags/${tag}`, { headers: githubHeaders() });
+  }
+  if (!response.ok) throw new Error(`GitHub não conseguiu acessar o lançamento de mídias: ${response.status}`);
+  const release = await response.json();
+  if (!release.upload_url || !release.id) throw new Error("O GitHub não retornou o endereço de envio do lançamento.");
+  return release;
 }
 
 async function saveGitHubFile(path: string, content: string, message: string) {
@@ -174,13 +199,15 @@ function normalizeMediaURL(value: unknown): string {
     const url = new URL(String(value ?? ""));
     if (url.protocol !== "https:") return "";
     if (url.hostname === "github.com") {
+      const releaseAsset = url.pathname.match(/^\/yuridakbrada\/dashwatch\/releases\/download\/[^/]+\/[^/]+$/);
+      if (releaseAsset) return url.href;
       const match = url.pathname.match(/^\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/);
       if (!match) return "";
       url.hostname = "raw.githubusercontent.com";
       url.pathname = `/${match[1]}/${match[2]}/${match[3]}/${match[4]}`;
       return url.href;
     }
-    if (url.hostname === "raw.githubusercontent.com") return url.href;
+        if (url.hostname === "raw.githubusercontent.com") return url.href;
     const storageHost = new URL(SUPABASE_URL).hostname;
     if (url.hostname === storageHost && url.pathname.startsWith("/storage/v1/object/public/midias-noticias/")) {
       return url.href;
@@ -420,8 +447,9 @@ Deno.serve(async (req: Request) => {
     });
     if (!userResponse.ok) return jsonResponse({ erro: "Sessão inválida." }, 401, headers);
     const user = await userResponse.json();
-    const request = await req.json();
-    const action = String(request.acao ?? "publicar");
+    const isFileUpload = req.headers.get("x-upload-action") === "upload-release";
+    const request = isFileUpload ? {} : await req.json();
+    const action = isFileUpload ? "upload-release" : String(request.acao ?? "publicar");
     const profileData = await callAuthorProfiles(authorization, "perfil");
     const isOwner = Boolean(profileData.is_owner);
     const authors = Array.isArray(profileData.autores) ? profileData.autores : [];
@@ -470,49 +498,40 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ erro: "Sua conta ainda não foi autorizada. Envie o ID exibido no painel ao responsável pelo DashWatch." }, 403, headers);
     }
 
-    if (action === "upload-url") {
-      const contentType = String(request.contentType ?? "").toLowerCase();
+    if (action === "upload-release") {
+      const contentType = String(req.headers.get("content-type") ?? "").toLowerCase();
       const extensionByType: Record<string, string> = {
-        "image/jpeg": "jpg",
-        "image/png": "png",
-        "image/webp": "webp",
-        "image/gif": "gif",
-        "video/mp4": "mp4",
-        "video/webm": "webm",
-        "video/ogg": "ogg",
+        "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif",
+        "video/mp4": "mp4", "video/webm": "webm", "video/ogg": "ogg",
       };
       const extension = extensionByType[contentType];
-      const fileSize = Number(request.size);
+      const fileSize = Number(req.headers.get("content-length") ?? 0);
       if (!extension) return jsonResponse({ erro: "Formato não permitido. Use JPG, PNG, WebP, GIF, MP4, WebM ou OGG." }, 400, headers);
       if (!Number.isFinite(fileSize) || fileSize <= 0 || fileSize > 100 * 1024 * 1024) {
         return jsonResponse({ erro: "O arquivo precisa ter até 100 MB." }, 400, headers);
       }
+      if (!req.body) return jsonResponse({ erro: "O arquivo não foi recebido." }, 400, headers);
 
-      let secretKey = "";
-      try {
-        const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
-        secretKey = String(secretKeys.default ?? Object.values(secretKeys)[0] ?? "");
-      } catch {}
-      if (!secretKey) {
-        secretKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SECRET_KEY") || "";
+      const originalName = decodeURIComponent(req.headers.get("x-file-name") ?? "midia");
+      const baseName = originalName.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70) || "midia";
+      const assetName = `${baseName}-${crypto.randomUUID()}.${extension}`;
+      const release = await getOrCreateMediaRelease();
+      const uploadBase = String(release.upload_url).replace(/\{\?.*$/, "");
+      const uploadURL = new URL(uploadBase);
+      uploadURL.searchParams.set("name", assetName);
+      const uploadResponse = await fetch(uploadURL, {
+        method: "POST",
+        headers: { ...githubHeaders(), "Content-Type": contentType },
+        body: req.body,
+      });
+      const asset = await uploadResponse.json().catch(() => ({}));
+      if (!uploadResponse.ok) {
+        console.error("Falha ao enviar mídia ao GitHub Releases:", asset);
+        return jsonResponse({ erro: "O GitHub recusou o arquivo. Verifique as permissões do token e tente novamente." }, 502, headers);
       }
-      if (!secretKey) throw new Error("A chave privada do Supabase não está disponível para gerar o envio seguro.");
-
-      const objectPath = `${user.id}/${crypto.randomUUID()}.${extension}`;
-      const storageURL = `${SUPABASE_URL}/storage/v1/object/upload/sign/midias-noticias/${objectPath}`;
-      const storageHeaders: Record<string, string> = { "apikey": secretKey };
-      if (secretKey.startsWith("eyJ")) storageHeaders["Authorization"] = `Bearer ${secretKey}`;
-      const signedResponse = await fetch(storageURL, { method: "POST", headers: storageHeaders });
-      const signedData = await signedResponse.json().catch(() => ({}));
-      if (!signedResponse.ok) {
-        console.error("Falha ao criar URL assinada do Storage:", signedData);
-        return jsonResponse({ erro: "O Supabase não conseguiu preparar o envio do arquivo." }, 502, headers);
-      }
-      const signedPath = String(signedData.url ?? signedData.signedUrl ?? "");
-      const token = String(signedData.token ?? (signedPath ? new URL(signedPath, SUPABASE_URL).searchParams.get("token") : "") ?? "");
-      if (!token) throw new Error("O Supabase não retornou o token de envio.");
-      const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/midias-noticias/${objectPath}`;
-      return jsonResponse({ sucesso: true, path: objectPath, token, publicUrl }, 200, headers);
+      if (!asset.browser_download_url) throw new Error("O GitHub não retornou o link público do arquivo.");
+      return jsonResponse({ sucesso: true, url: asset.browser_download_url, nome: asset.name }, 200, headers);
     }
 
     if (action === "listar") {
