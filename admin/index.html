@@ -624,7 +624,7 @@
           bodyLines.push(marker + " " + url + (caption ? " | " + caption : ""));
         }
       });
-      set("article-body", bodyLines.join("\\n\\n"));
+      set("article-body", bodyLines.join("\n\n"));
       const sourceLinks = Array.from(article.querySelectorAll(".source a")).map(link => link.textContent.trim() + " | " + link.href);
       const sourceText = article.querySelector(".source")?.innerText || "";
       set("sources", sourceLinks.length ? sourceLinks.join("\n") : sourceText.replace(/^Fontes:\s*/i, "").trim());
@@ -688,7 +688,7 @@
 
   function parseArticleBody(value) {
     const blocks = [];
-    for (const rawLine of String(value ?? "").split(/\\r?\\n/)) {
+    for (const rawLine of String(value ?? "").split(/\r?\n/)) {
       const line = rawLine.trim();
       if (!line) continue;
       const marker = line[0];
