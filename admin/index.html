@@ -428,6 +428,11 @@
       <h1 id="form-heading">Publicar notícia</h1>
       <p>Preencha as informações abaixo para publicar no DashWatch.</p>
 
+      <div class="row" style="margin:18px 0 25px">
+        <button type="submit" id="publish-button">Publicar notícia</button>
+        <button type="button" class="secondary hidden" id="cancel-edit">Cancelar edição</button>
+      </div>
+
       <h2>Informações principais</h2>
 
       <label for="title">Título</label>
@@ -493,11 +498,6 @@
       <label for="tags">Tags separadas por vírgula</label>
       <input id="tags"
         placeholder="Geometry Dash, jogador, nível">
-
-      <div class="row" style="margin-top:25px">
-        <button type="submit" id="publish-button">Publicar notícia</button>
-        <button type="button" class="secondary hidden" id="cancel-edit">Cancelar edição</button>
-      </div>
 
       <div id="publish-status" class="status hidden"></div>
 
