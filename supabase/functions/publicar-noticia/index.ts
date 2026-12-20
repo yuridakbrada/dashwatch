@@ -480,11 +480,14 @@ Deno.serve(async (req: Request) => {
         hora: String(request.hora ?? ""),
         editado: true,
         imagem: catalogImage(request.imagem),
-        corpo: parseArticleBody(request.corpo),
-        fontes: Array.isArray(request.fontes) ? request.fontes : [],
         tags: Array.isArray(request.tags) ? request.tags : [],
       };
-      const html = buildArticle(updatedEntry, articleAuthor);
+      const updatedArticle = {
+        ...updatedEntry,
+        corpo: parseArticleBody(request.corpo),
+        fontes: Array.isArray(request.fontes) ? request.fontes : [],
+      };
+      const html = buildArticle(updatedArticle, articleAuthor);
       await saveGitHubFile(path, html, `Edita notícia: ${request.titulo}`);
       Object.assign(entry, updatedEntry);
       await writeNews(news, `Atualiza catálogo após edição: ${request.titulo}`);
