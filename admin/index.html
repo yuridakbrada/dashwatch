@@ -362,76 +362,10 @@
 
   <section id="dashboard" class="hidden">
 
-    <div class="panel">
-      <p>Autenticado como:</p>
-      <strong id="user-email"></strong>
-      <button id="logout" class="secondary" style="float:right">
-        Sair
-      </button>
-    </div>
-
-    <section id="access-panel" class="panel hidden">
-      <h2>Acesso pendente</h2>
-      <p>Esta conta ainda não foi autorizada a publicar no DashWatch. Envie o ID abaixo ao administrador principal para que ele cadastre seu perfil.</p>
-      <label for="current-user-id">Seu ID de usuário</label>
-      <input id="current-user-id" readonly>
-      <div id="access-status" class="status">Aguardando autorização.</div>
-    </section>
-
-    <section id="profile-panel" class="panel hidden">
-      <h2>Meu perfil de autor</h2>
-      <p>Estas informações aparecem nas notícias e na página pública do autor.</p>
-      <form id="profile-form">
-        <label for="profile-name">Nome público</label>
-        <input id="profile-name" maxlength="80" required placeholder="Nome que aparecerá nas notícias">
-        <label for="profile-nickname">Nickname (URL)</label>
-        <input id="profile-nickname" maxlength="40" required placeholder="exemplo: yuridakbrada">
-        <p class="hint">Será usado em dashwatch.news/autores/?autor=nickname. Espaços e acentos serão convertidos automaticamente.</p>
-        <label for="profile-photo">Foto (URL HTTPS)</label>
-        <input id="profile-photo" type="url" placeholder="https://exemplo.com/foto.jpg">
-        <label for="profile-bio">Bio</label>
-        <textarea id="profile-bio" maxlength="600" placeholder="Conte um pouco sobre você..."></textarea>
-        <button type="submit" id="save-profile-button">Salvar perfil</button>
-        <div id="profile-status" class="status hidden"></div>
-      </form>
-    </section>
-
-    <section id="collaborators-panel" class="panel hidden">
-      <h2>Gerenciar colaboradores</h2>
-      <p>Para autorizar alguém, peça que a pessoa entre no painel com sua própria conta e envie o ID exibido em “Acesso pendente”. O ID vincula o perfil à conta correta.</p>
-      <form id="collaborator-form">
-        <label for="collaborator-id">ID da conta Supabase</label>
-        <input id="collaborator-id" required placeholder="UUID do usuário">
-        <label for="collaborator-name">Nome público</label>
-        <input id="collaborator-name" maxlength="80" required>
-        <label for="collaborator-nickname">Nickname (URL)</label>
-        <input id="collaborator-nickname" maxlength="40" required>
-        <label for="collaborator-photo">Foto (URL HTTPS)</label>
-        <input id="collaborator-photo" type="url" placeholder="https://exemplo.com/foto.jpg">
-        <label for="collaborator-bio">Bio</label>
-        <textarea id="collaborator-bio" maxlength="600"></textarea>
-        <button type="submit" id="save-collaborator-button">Cadastrar colaborador</button>
-        <div id="collaborator-status" class="status hidden"></div>
-      </form>
-      <h2>Autores cadastrados</h2>
-      <div id="authors-list"><p>Nenhum autor carregado.</p></div>
-    </section>
-
-    <section id="manage-panel" class="panel">
-      <h2>Gerenciar notícias</h2>
-      <p>Edite publicações e escolha até seis notícias para a área de destaque: uma principal e cinco secundárias.</p>
-      <div id="manage-status" class="status hidden"></div>
-      <div id="news-management-list"><p>Carregando notícias...</p></div>
-    </section>
     <form id="news-form" class="panel">
 
       <h1 id="form-heading">Publicar notícia</h1>
       <p>Preencha as informações abaixo para publicar no DashWatch.</p>
-
-      <div class="row" style="margin:18px 0 25px">
-        <button type="submit" id="publish-button">Publicar notícia</button>
-        <button type="button" class="secondary hidden" id="cancel-edit">Cancelar edição</button>
-      </div>
 
       <h2>Informações principais</h2>
 
@@ -499,9 +433,78 @@
       <input id="tags"
         placeholder="Geometry Dash, jogador, nível">
 
+      <div class="row" style="margin:18px 0 0">
+        <button type="submit" id="publish-button">Publicar notícia</button>
+        <button type="button" class="secondary hidden" id="cancel-edit">Cancelar edição</button>
+      </div>
+
       <div id="publish-status" class="status hidden"></div>
 
     </form>
+
+
+    <div class="panel">
+      <p>Autenticado como:</p>
+      <strong id="user-email"></strong>
+      <button id="logout" class="secondary" style="float:right">
+        Sair
+      </button>
+    </div>
+
+    <section id="access-panel" class="panel hidden">
+      <h2>Acesso pendente</h2>
+      <p>Esta conta ainda não foi autorizada a publicar no DashWatch. Envie o ID abaixo ao administrador principal para que ele cadastre seu perfil.</p>
+      <label for="current-user-id">Seu ID de usuário</label>
+      <input id="current-user-id" readonly>
+      <div id="access-status" class="status">Aguardando autorização.</div>
+    </section>
+
+    <section id="profile-panel" class="panel hidden">
+      <h2>Meu perfil de autor</h2>
+      <p>Estas informações aparecem nas notícias e na página pública do autor.</p>
+      <form id="profile-form">
+        <label for="profile-name">Nome público</label>
+        <input id="profile-name" maxlength="80" required placeholder="Nome que aparecerá nas notícias">
+        <label for="profile-nickname">Nickname (URL)</label>
+        <input id="profile-nickname" maxlength="40" required placeholder="exemplo: yuridakbrada">
+        <p class="hint">Será usado em dashwatch.news/autores/?autor=nickname. Espaços e acentos serão convertidos automaticamente.</p>
+        <label for="profile-photo">Foto (URL HTTPS)</label>
+        <input id="profile-photo" type="url" placeholder="https://exemplo.com/foto.jpg">
+        <label for="profile-bio">Bio</label>
+        <textarea id="profile-bio" maxlength="600" placeholder="Conte um pouco sobre você..."></textarea>
+        <button type="submit" id="save-profile-button">Salvar perfil</button>
+        <div id="profile-status" class="status hidden"></div>
+      </form>
+    </section>
+
+    <section id="collaborators-panel" class="panel hidden">
+      <h2>Gerenciar colaboradores</h2>
+      <p>Para autorizar alguém, peça que a pessoa entre no painel com sua própria conta e envie o ID exibido em “Acesso pendente”. O ID vincula o perfil à conta correta.</p>
+      <form id="collaborator-form">
+        <label for="collaborator-id">ID da conta Supabase</label>
+        <input id="collaborator-id" required placeholder="UUID do usuário">
+        <label for="collaborator-name">Nome público</label>
+        <input id="collaborator-name" maxlength="80" required>
+        <label for="collaborator-nickname">Nickname (URL)</label>
+        <input id="collaborator-nickname" maxlength="40" required>
+        <label for="collaborator-photo">Foto (URL HTTPS)</label>
+        <input id="collaborator-photo" type="url" placeholder="https://exemplo.com/foto.jpg">
+        <label for="collaborator-bio">Bio</label>
+        <textarea id="collaborator-bio" maxlength="600"></textarea>
+        <button type="submit" id="save-collaborator-button">Cadastrar colaborador</button>
+        <div id="collaborator-status" class="status hidden"></div>
+      </form>
+      <h2>Autores cadastrados</h2>
+      <div id="authors-list"><p>Nenhum autor carregado.</p></div>
+    </section>
+
+    <section id="manage-panel" class="panel">
+      <h2>Gerenciar notícias</h2>
+      <p>Edite publicações e escolha até seis notícias para a área de destaque: uma principal e cinco secundárias.</p>
+      <div id="manage-status" class="status hidden"></div>
+      <div id="news-management-list"><p>Carregando notícias...</p></div>
+    </section>
+
   </section>
 
 </div>
