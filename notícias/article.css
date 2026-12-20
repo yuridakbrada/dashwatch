@@ -991,3 +991,8 @@ footer strong {
     line-height: 1.7;
 }
 .body li::marker { color: var(--accent); }
+
+
+/* Links editoriais usam a mesma tipografia e cor do texto ao redor. */
+.body a { color: inherit; font: inherit; text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 2px; }
+.body a:hover { color: inherit; text-decoration-color: currentColor; }
