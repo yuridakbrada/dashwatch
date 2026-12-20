@@ -470,7 +470,7 @@
       <p class="hint">
         Escreva todo o conteúdo em um único campo. Use os símbolos no início de cada linha:
         <strong>¶</strong> parágrafo · <strong>§</strong> título de seção · <strong>❝</strong> citação ·
-        <strong>▧</strong> imagem · <strong>▶</strong> vídeo. Use <strong>**texto**</strong> para negrito e
+        <strong>▧</strong> imagem · <strong>▶</strong> vídeo. Use <strong>**texto**</strong> para negrito, <strong>[texto](link)</strong> para links e
         <strong>- item</strong> para listas. Linhas sem símbolo também serão parágrafos.
         Separe os elementos com uma linha em branco. Para imagens e vídeos, use: símbolo + URL | legenda.
       </p>
@@ -656,14 +656,14 @@
 
     const { data, error } = await supabaseClient.auth.getSession();
     if (error || !data.session) throw new Error("Sua sessão expirou. Entre novamente.");
-    showStatus(statusElement, "Enviando " + file.name + " diretamente ao GitHub...");
+    showStatus(statusElement, "Salvando " + file.name + " em assets/noticias/...");
     const response = await fetch(SUPABASE_URL + "/functions/v1/publicar-noticia", {
       method: "POST",
       headers: {
         "Authorization": "Bearer " + data.session.access_token,
         "apikey": SUPABASE_KEY,
         "Content-Type": file.type,
-        "x-upload-action": "upload-release",
+        "x-upload-action": "upload-asset",
         "x-file-name": encodeURIComponent(file.name),
         "x-file-size": String(file.size)
       },
@@ -684,7 +684,7 @@
     try {
       const url = await uploadFileToGitHub(file, mediaUploadStatus);
       document.getElementById("cover-media-url").value = url;
-      showStatus(mediaUploadStatus, "Arquivo enviado ao GitHub Releases. URL preenchida automaticamente.", "success");
+      showStatus(mediaUploadStatus, "Arquivo salvo em /assets/noticias/. URL preenchida automaticamente.", "success");
     } catch (error) {
       showStatus(mediaUploadStatus, error.message || "Não foi possível enviar o arquivo.", "error");
     } finally {
@@ -705,7 +705,7 @@
       if (!file.type.startsWith("image/")) throw new Error("A miniatura precisa ser uma imagem.");
       const url = await uploadFileToGitHub(file, thumbnailUploadStatus);
       document.getElementById("cover-image").value = url;
-      showStatus(thumbnailUploadStatus, "Miniatura enviada ao GitHub Releases.", "success");
+      showStatus(thumbnailUploadStatus, "Miniatura salva em /assets/noticias/.", "success");
     } catch (error) {
       showStatus(thumbnailUploadStatus, error.message || "Não foi possível enviar a miniatura.", "error");
     } finally {
@@ -790,6 +790,7 @@
         if (child.nodeType === Node.TEXT_NODE) return child.textContent;
         if (child.nodeType !== Node.ELEMENT_NODE) return "";
         if (child.matches("strong, b")) return "**" + inlineText(child) + "**";
+        if (child.matches("a[href]")) return "[" + inlineText(child) + "](" + child.getAttribute("href") + ")";
         return inlineText(child);
       }).join("");
       article.querySelectorAll(".body > *").forEach(node => {
