@@ -431,27 +431,32 @@
         </div>
       </div>
 
-      <h2>Imagem de capa</h2>
-      <p class="hint">A capa deve ser uma imagem estática e será salva no campo <strong>imagem</strong> do noticias.json. Para inserir um vídeo na notícia, use o símbolo ▶ no conteúdo abaixo.</p>
+      <h2>Mídia principal da notícia</h2>
+      <p class="hint">O vídeo aparece no topo da notícia. A imagem é salva separadamente no campo <strong>imagem</strong> do noticias.json e será usada como miniatura no portal.</p>
 
-      <label for="cover">URL da imagem</label>
-      <input id="cover" type="url"
-        placeholder="https://exemplo.com/imagem.jpg">
+      <label for="cover-video">URL do vídeo principal</label>
+      <input id="cover-video" type="url"
+        placeholder="https://youtu.be/XXXXXXXXXXX ou link direto do vídeo">
 
-      <label for="cover-caption">Legenda</label>
+      <label for="cover-caption">Legenda do vídeo</label>
       <input id="cover-caption"
-        placeholder="Descrição da imagem">
+        placeholder="Descrição do vídeo">
+
+      <label for="cover-image">URL da imagem de miniatura (JSON)</label>
+      <input id="cover-image" type="url"
+        placeholder="https://exemplo.com/imagem.jpg">
 
       <h2>Corpo da notícia</h2>
       <p class="hint">
         Escreva todo o conteúdo em um único campo. Use os símbolos no início de cada linha:
         <strong>¶</strong> parágrafo · <strong>§</strong> título de seção · <strong>❝</strong> citação ·
-        <strong>▧</strong> imagem · <strong>▶</strong> vídeo. Linhas sem símbolo também serão parágrafos.
+        <strong>▧</strong> imagem · <strong>▶</strong> vídeo. Use <strong>**texto**</strong> para negrito e
+        <strong>- item</strong> para listas. Linhas sem símbolo também serão parágrafos.
         Separe os elementos com uma linha em branco. Para imagens e vídeos, use: símbolo + URL | legenda.
       </p>
       <label for="article-body">Conteúdo da notícia</label>
       <textarea id="article-body" required rows="18" style="min-height:420px"
-        placeholder="¶ Primeiro parágrafo da notícia...&#10;&#10;§ Título de seção&#10;&#10;¶ Outro parágrafo...&#10;&#10;❝ Uma citação importante...&#10;&#10;▧ https://exemplo.com/imagem.jpg | Legenda da imagem&#10;&#10;▶ https://youtu.be/XXXXXXXXXXX | Legenda do vídeo"></textarea>
+        placeholder="¶ Primeiro parágrafo com **negrito**...&#10;&#10;- Primeiro item&#10;- Segundo item&#10;&#10;§ Título de seção&#10;&#10;¶ Outro parágrafo...&#10;&#10;❝ Uma citação importante...&#10;&#10;▧ https://exemplo.com/imagem.jpg | Legenda da imagem&#10;&#10;▶ https://youtu.be/XXXXXXXXXXX | Legenda do vídeo"></textarea>
 
       <h2>Fontes</h2>
 
@@ -660,14 +665,22 @@
       set("category", article.querySelector(".category")?.textContent.trim() || news.categoria);
       set("date", news.data); set("time", news.hora);
       const cover = article.querySelector(":scope > .image-wrapper");
-      const coverMedia = cover?.querySelector("img, video source");
-      set("cover", coverMedia?.getAttribute("src") || "");
-      set("cover-caption", cover?.querySelector(".caption")?.textContent.trim() || "");
+      const coverMedia = cover?.querySelector("video source, iframe");
+      set("cover-video", news.video || coverMedia?.getAttribute("src") || "");
+      set("cover-image", news.imagem || "");
+      set("cover-caption", news.legendaVideo || cover?.querySelector(".caption")?.textContent.trim() || "");
       const bodyLines = [];
+      const inlineText = node => Array.from(node.childNodes).map(child => {
+        if (child.nodeType === Node.TEXT_NODE) return child.textContent;
+        if (child.nodeType !== Node.ELEMENT_NODE) return "";
+        if (child.matches("strong, b")) return "**" + inlineText(child) + "**";
+        return inlineText(child);
+      }).join("");
       article.querySelectorAll(".body > *").forEach(node => {
-        if (node.matches("h2")) bodyLines.push("§ " + node.textContent.trim());
-        else if (node.matches("blockquote")) bodyLines.push("❝ " + node.textContent.trim());
-        else if (node.matches("p")) bodyLines.push("¶ " + node.textContent.trim());
+        if (node.matches("h2")) bodyLines.push("§ " + inlineText(node).trim());
+        else if (node.matches("blockquote")) bodyLines.push("❝ " + inlineText(node).trim());
+        else if (node.matches("ul, ol")) node.querySelectorAll(":scope > li").forEach(item => bodyLines.push("- " + inlineText(item).trim()));
+        else if (node.matches("p")) bodyLines.push("¶ " + inlineText(node).trim());
         else if (node.matches(".image-wrapper")) {
           const media = node.querySelector("img, video source, iframe");
           const url = media?.getAttribute("src") || "";
@@ -741,9 +754,19 @@
 
   function parseArticleBody(value) {
     const blocks = [];
+    let listItems = [];
+    const flushList = () => {
+      if (listItems.length) blocks.push({ tipo: "lista", itens: listItems });
+      listItems = [];
+    };
     for (const rawLine of String(value ?? "").split(/\r?\n/)) {
       const line = rawLine.trim();
-      if (!line) continue;
+      if (!line) { flushList(); continue; }
+      if (/^-\s+/.test(line)) {
+        listItems.push(line.replace(/^-\s+/, "").trim());
+        continue;
+      }
+      flushList();
       const marker = line[0];
       const content = line.slice(1).trim();
       if (marker === "¶") blocks.push({ tipo: "paragrafo", texto: content });
@@ -758,6 +781,7 @@
         });
       } else blocks.push({ tipo: "paragrafo", texto: line });
     }
+    flushList();
     return blocks;
   }
 
@@ -814,8 +838,9 @@
           categoria: document.getElementById("category").value,
           data: document.getElementById("date").value,
           hora: editingURL ? document.getElementById("time").value : publishClickedAt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", hour12: false }),
-          imagem: document.getElementById("cover").value.trim(),
-          legenda: document.getElementById("cover-caption").value.trim(),
+          imagem: document.getElementById("cover-image").value.trim(),
+          video: document.getElementById("cover-video").value.trim(),
+          legendaVideo: document.getElementById("cover-caption").value.trim(),
           corpo: getBlocks(),
           fontes: getSources(),
           tags: document.getElementById("tags").value
