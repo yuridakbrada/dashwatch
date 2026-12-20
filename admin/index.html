@@ -620,7 +620,7 @@
           const media = node.querySelector("img, video source, iframe");
           const url = media?.getAttribute("src") || "";
           const caption = node.querySelector(".caption")?.textContent.trim() || "";
-          const marker = media?.tagName === "IFRAME" || media?.tagName === "VIDEO" ? "▶" : "▧";
+          const marker = media?.tagName === "IFRAME" || media?.tagName === "VIDEO" || media?.tagName === "SOURCE" ? "▶" : "▧";
           bodyLines.push(marker + " " + url + (caption ? " | " + caption : ""));
         }
       });
