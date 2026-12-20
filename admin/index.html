@@ -242,6 +242,12 @@
     .status.success { border-left-color: #268653; background: #f0faf4; color: #216b43; }
     .hint { margin: -7px 0 12px; color: var(--muted); font-size: 12px; }
 
+    body.dark-mode .status.error { background: #321b1d; color: #ffb8bd; border-color: #71343a; }
+    body.dark-mode .status.success { background: #14281e; color: #a8e2bf; border-color: #285c3d; }
+    body.dark-mode button.secondary:hover { background: #303030; border-color: var(--muted); }
+    body.dark-mode input::placeholder, body.dark-mode textarea::placeholder { color: #777; }
+
+
     .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 
     #publish-button {
