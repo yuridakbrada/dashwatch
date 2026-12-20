@@ -975,3 +975,19 @@ footer strong {
     .pointercrate-ranking-heading h2 { font-size: 16px; }
     .pointercrate-card { flex-basis: 150px; min-height: 70px; }
 }
+
+
+/* Listas do corpo das notícias */
+.body ul,
+.body ol {
+    margin: 1.1em 0 1.35em;
+    padding-left: 1.55em;
+}
+.body ul { list-style: disc outside; }
+.body ol { list-style: decimal outside; }
+.body li {
+    margin: .35em 0;
+    padding-left: .2em;
+    line-height: 1.7;
+}
+.body li::marker { color: var(--accent); }
