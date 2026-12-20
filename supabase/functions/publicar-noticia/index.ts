@@ -12,7 +12,7 @@ const allowedOrigins = ["https://dashwatch.news", "https://www.dashwatch.news"];
 function corsHeaders(origin: string | null) {
   return {
     "Access-Control-Allow-Origin": origin && allowedOrigins.includes(origin) ? origin : "https://dashwatch.news",
-    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-upload-action, x-file-name",
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-upload-action, x-file-name, x-file-size",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
   };
@@ -505,7 +505,7 @@ Deno.serve(async (req: Request) => {
         "video/mp4": "mp4", "video/webm": "webm", "video/ogg": "ogg",
       };
       const extension = extensionByType[contentType];
-      const fileSize = Number(req.headers.get("content-length") ?? 0);
+      const fileSize = Number(req.headers.get("x-file-size") ?? req.headers.get("content-length") ?? 0);
       if (!extension) return jsonResponse({ erro: "Formato não permitido. Use JPG, PNG, WebP, GIF, MP4, WebM ou OGG." }, 400, headers);
       if (!Number.isFinite(fileSize) || fileSize <= 0 || fileSize > 100 * 1024 * 1024) {
         return jsonResponse({ erro: "O arquivo precisa ter até 100 MB." }, 400, headers);
