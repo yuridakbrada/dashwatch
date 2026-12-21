@@ -2,7 +2,14 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://dashwatch.news/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://dashwatch.news/not%C3%ADcias/2026/12/21/deividg-conclui-the-bloop-apos-46-711-tentativas-e-conquista-novo-hardest.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <image:image>
+      <image:loc>https://dashwatch.news/assets/noticias/adkq-jpg-4f2fb510-235f-4f98-9d80-b2309139ebfa.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://dashwatch.news/not%C3%ADcias/2026/12/20/macloris-conclui-fake-sunrise-atualmente-top-4-na-pemonlist.html</loc>
