@@ -222,9 +222,9 @@ fetch(DW_ARTICLE_ROOT + "noticias.json")
                 }
             }
         }
-        // Top 50 Rated+ dentro das notícias da categoria Competição.
+        // Rankings Rated+ e Pemonlist dentro das notícias da categoria Competição.
         if (currentArticle && normalizeArticleSearch(currentArticle.categoria) === "competicao") {
-            inserirTop50Pointercrate();
+            inserirRankingsCompeticao();
         }
         const authorStrong = document.querySelector(".info strong");
         if (currentArticle?.autor && authorStrong) {
@@ -241,26 +241,54 @@ fetch(DW_ARTICLE_ROOT + "noticias.json")
     .catch(() => { articleNews = []; });
 
 
-/* Faixa contínua com os 50 primeiros níveis da Pointercrate nas notícias de competição. */
-function inserirTop50Pointercrate() {
+/* Faixas contínuas com os Top 50 Rated+ e Pemonlist nas notícias de competição. */
+function inserirRankingsCompeticao() {
+    inserirFaixaRanking({
+        id: "pointercrate-ranking",
+        titulo: "Top 50 Rated+",
+        linkTitulo: "https://pointercrate.com/ratedplus/",
+        textoLink: "VER RATED+ ↗",
+        arquivo: "competicao/top50.json",
+        aria: "Top 50 Rated+ em movimento contínuo",
+        links: true
+    });
+    inserirFaixaRanking({
+        id: "pemonlist-ranking",
+        titulo: "Top 50 Pemonlist",
+        arquivo: "competicao/pemonlist.json",
+        aria: "Top 50 Pemonlist em movimento contínuo",
+        links: false
+    });
+}
+
+function inserirFaixaRanking(config) {
     const article = document.querySelector("main article");
     const category = article?.querySelector(".category");
-    if (!article || !category || article.querySelector("#pointercrate-ranking")) return;
+    if (!article || !category || article.querySelector("#" + config.id)) return;
 
     const faixa = document.createElement("section");
     faixa.className = "pointercrate-ranking";
-    faixa.id = "pointercrate-ranking";
-    faixa.innerHTML = '<div class="pointercrate-ranking-heading"><h2>Top 50 Rated+</h2><a href="https://pointercrate.com/ratedplus/" target="_blank" rel="noopener noreferrer">VER RATED+ ↗</a></div><div class="pointercrate-marquee" aria-label="Top 50 Rated+ em movimento contínuo"><div class="pointercrate-track"></div></div>';
-    category.insertAdjacentElement("beforebegin", faixa);
+    faixa.id = config.id;
+    const linkTitulo = config.linkTitulo
+        ? '<a href="' + config.linkTitulo + '" target="_blank" rel="noopener noreferrer">' + config.textoLink + '</a>'
+        : "";
+    faixa.innerHTML = '<div class="pointercrate-ranking-heading"><h2>' + config.titulo + '</h2>' + linkTitulo + '</div><div class="pointercrate-marquee" aria-label="' + config.aria + '"><div class="pointercrate-track"></div></div>';
 
-    fetch(DW_ARTICLE_ROOT + "competicao/top50.json")
+    const anterior = article.querySelector("#pointercrate-ranking");
+    if (anterior && config.id === "pemonlist-ranking") {
+        anterior.insertAdjacentElement("afterend", faixa);
+    } else {
+        category.insertAdjacentElement("beforebegin", faixa);
+    }
+
+    fetch(DW_ARTICLE_ROOT + config.arquivo)
         .then(response => {
-            if (!response.ok) throw new Error("Falha ao carregar o Top 50.");
+            if (!response.ok) throw new Error("Falha ao carregar " + config.arquivo);
             return response.json();
         })
         .then(levels => {
             if (!Array.isArray(levels) || levels.length !== 50) {
-                throw new Error("O arquivo do Top 50 não contém exatamente 50 níveis.");
+                throw new Error("O arquivo " + config.arquivo + " não contém exatamente 50 níveis.");
             }
             const track = faixa.querySelector(".pointercrate-track");
             const makeGroup = (duplicate = false) => {
@@ -271,27 +299,36 @@ function inserirTop50Pointercrate() {
                 levels.forEach(level => {
                     const card = document.createElement("div");
                     card.className = "pointercrate-card";
+
                     const position = document.createElement("span");
                     position.className = "pointercrate-position";
                     position.textContent = "#" + level.posicao;
 
-                    const name = document.createElement("a");
+                    const name = config.links && level.url
+                        ? document.createElement("a")
+                        : document.createElement("span");
                     name.className = "pointercrate-level";
-                    name.href = level.url;
-                    name.target = "_blank";
-                    name.rel = "noopener noreferrer";
                     name.textContent = level.nome;
+                    if (name.tagName === "A") {
+                        name.href = level.url;
+                        name.target = "_blank";
+                        name.rel = "noopener noreferrer";
+                    }
 
-                    const creator = document.createElement("a");
+                    const creator = config.links && level.urlCriador
+                        ? document.createElement("a")
+                        : document.createElement("span");
                     creator.className = "pointercrate-creator";
-                    creator.href = level.urlCriador;
-                    creator.target = "_blank";
-                    creator.rel = "noopener noreferrer";
                     creator.textContent = level.criador;
+                    if (creator.tagName === "A") {
+                        creator.href = level.urlCriador;
+                        creator.target = "_blank";
+                        creator.rel = "noopener noreferrer";
+                    }
 
                     if (duplicate) {
-                        name.tabIndex = -1;
-                        creator.tabIndex = -1;
+                        if (name.tagName === "A") name.tabIndex = -1;
+                        if (creator.tagName === "A") creator.tabIndex = -1;
                     }
                     card.append(position, name, creator);
                     group.appendChild(card);
@@ -320,7 +357,7 @@ function inserirTop50Pointercrate() {
             requestAnimationFrame(animate);
         })
         .catch(error => {
-            console.error("[DashWatch] Não foi possível montar o Top 50 Rated+:", error);
+            console.error("[DashWatch] Não foi possível montar " + config.titulo + ":", error);
             faixa.remove();
         });
 }
