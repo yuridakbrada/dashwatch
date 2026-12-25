@@ -2,7 +2,14 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://dashwatch.news/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://dashwatch.news/not%C3%ADcias/2026/12/25/zoink-morre-em-80-em-heliopolis-pela-quarta-vez.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <image:image>
+      <image:loc>https://dashwatch.news/assets/noticias/_-jpg-5eef77b9-9f60-4758-8440-28ce8de93d83.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://dashwatch.news/not%C3%ADcias/2026/12/21/deividg-conclui-the-bloop-apos-46-711-tentativas-e-conquista-novo-hardest.html</loc>
