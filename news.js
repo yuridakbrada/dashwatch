@@ -241,25 +241,25 @@ fetch(DW_ARTICLE_ROOT + "noticias.json")
     .catch(() => { articleNews = []; });
 
 
-/* Rankings completos Rated+ e Pemonlist nas notícias de competição. */
+/* Rankings Rated+ e Pemonlist em faixas horizontais deslizantes. */
 function inserirRankingsCompeticao() {
     inserirFaixaRanking({
         id: "pointercrate-ranking",
         titulo: "Top 50 Rated+",
-        subtitulo: "Os principais níveis rated da Pointercrate",
+        subtitulo: "Os níveis mais difíceis do Geometry Dash",
         linkTitulo: "https://pointercrate.com/ratedplus/",
-        textoLink: "ABRIR POINTERCRATE ↗",
+        textoLink: "VER RANKING ↗",
         arquivo: "competicao/top50.json",
-        aria: "Classificação dos 50 níveis Rated+"
+        aria: "Top 50 Rated+ da Pointercrate"
     });
     inserirFaixaRanking({
         id: "pemonlist-ranking",
         titulo: "Top 50 Pemonlist",
         subtitulo: "Os platformer demons mais difíceis",
         linkTitulo: "https://pemonlist.com/",
-        textoLink: "ABRIR PEMONLIST ↗",
+        textoLink: "VER RANKING ↗",
         arquivo: "competicao/pemonlist.json",
-        aria: "Classificação dos 50 níveis da Pemonlist"
+        aria: "Top 50 da Pemonlist"
     });
 }
 
@@ -280,7 +280,7 @@ function inserirFaixaRanking(config) {
 
     const eyebrow = document.createElement("span");
     eyebrow.className = "pointercrate-ranking-eyebrow";
-    eyebrow.textContent = config.id === "pointercrate-ranking" ? "EXTREME DEMON RANKING" : "PLATFORMER DEMON RANKING";
+    eyebrow.textContent = config.id === "pointercrate-ranking" ? "GEOMETRY DASH · DEMONLIST" : "GEOMETRY DASH · PLATFORMER";
 
     const title = document.createElement("h2");
     title.textContent = config.titulo;
@@ -297,18 +297,23 @@ function inserirFaixaRanking(config) {
     source.target = "_blank";
     source.rel = "noopener noreferrer";
     source.textContent = config.textoLink;
-
     heading.append(titleGroup, source);
 
-    const list = document.createElement("div");
-    list.className = "pointercrate-ranking-list";
-    list.setAttribute("aria-label", config.aria);
+    const viewport = document.createElement("div");
+    viewport.className = "pointercrate-marquee";
+    viewport.setAttribute("role", "region");
+    viewport.setAttribute("aria-label", config.aria);
 
-    faixa.append(heading, list);
+    const track = document.createElement("div");
+    track.className = "pointercrate-track";
 
-    const anterior = article.querySelector("#pointercrate-ranking");
-    if (anterior && config.id === "pemonlist-ranking") {
-        anterior.insertAdjacentElement("afterend", faixa);
+    faixa.append(heading, viewport);
+    viewport.appendChild(track);
+
+    if (config.id === "pemonlist-ranking") {
+        const rated = article.querySelector("#pointercrate-ranking");
+        if (rated) rated.insertAdjacentElement("afterend", faixa);
+        else category.insertAdjacentElement("beforebegin", faixa);
     } else {
         category.insertAdjacentElement("beforebegin", faixa);
     }
@@ -320,47 +325,77 @@ function inserirFaixaRanking(config) {
         })
         .then(levels => {
             if (!Array.isArray(levels) || levels.length !== 50) {
-                throw new Error("O arquivo " + config.arquivo + " não contém exatamente 50 níveis.");
+                throw new Error(config.arquivo + " não contém exatamente 50 níveis.");
             }
 
-            levels.forEach(level => {
-                const row = document.createElement("div");
-                row.className = "pointercrate-ranking-row";
-                if (level.posicao <= 3) row.classList.add("is-top-three", "is-rank-" + level.posicao);
+            const createGroup = () => {
+                const group = document.createElement("div");
+                group.className = "pointercrate-group";
+                group.setAttribute("aria-hidden", "true");
 
-                const position = document.createElement("span");
-                position.className = "pointercrate-position";
-                position.textContent = String(level.posicao).padStart(2, "0");
+                levels.forEach(level => {
+                    const card = document.createElement("div");
+                    card.className = "pointercrate-card";
 
-                const details = document.createElement("div");
-                details.className = "pointercrate-ranking-details";
+                    const position = document.createElement("span");
+                    position.className = "pointercrate-position";
+                    position.textContent = "#" + String(level.posicao).padStart(2, "0");
 
-                const name = config.id === "pointercrate-ranking" && level.url
-                    ? document.createElement("a")
-                    : document.createElement("span");
-                name.className = "pointercrate-level";
-                name.textContent = level.nome;
-                if (name.tagName === "A") {
-                    name.href = level.url;
-                    name.target = "_blank";
-                    name.rel = "noopener noreferrer";
-                }
+                    const movement = document.createElement("span");
+                    movement.className = "pointercrate-movement";
+                    const previous = Number(level.posicaoAnterior);
+                    const current = Number(level.posicao);
+                    if (Number.isFinite(previous) && previous > 0 && previous !== current) {
+                        if (previous > current) {
+                            movement.classList.add("is-up");
+                            movement.textContent = "▲";
+                            movement.setAttribute("aria-label", "Subiu " + (previous - current) + " posições");
+                        } else {
+                            movement.classList.add("is-down");
+                            movement.textContent = "▼";
+                            movement.setAttribute("aria-label", "Caiu " + (current - previous) + " posições");
+                        }
+                    } else if (Number.isFinite(previous) && previous === current) {
+                        movement.classList.add("is-stable");
+                        movement.textContent = "—";
+                        movement.setAttribute("aria-label", "Manteve a posição");
+                    } else {
+                        movement.classList.add("is-unknown");
+                        movement.textContent = "·";
+                        movement.setAttribute("aria-label", "Sem histórico de posição");
+                    }
 
-                const creator = config.id === "pointercrate-ranking" && level.urlCriador
-                    ? document.createElement("a")
-                    : document.createElement("span");
-                creator.className = "pointercrate-creator";
-                creator.textContent = level.criador;
-                if (creator.tagName === "A") {
-                    creator.href = level.urlCriador;
-                    creator.target = "_blank";
-                    creator.rel = "noopener noreferrer";
-                }
+                    const details = document.createElement("div");
+                    details.className = "pointercrate-ranking-details";
 
-                details.append(name, creator);
-                row.append(position, details);
-                list.appendChild(row);
-            });
+                    const name = config.id === "pointercrate-ranking" && level.url
+                        ? document.createElement("a") : document.createElement("span");
+                    name.className = "pointercrate-level";
+                    name.textContent = level.nome;
+                    if (name.tagName === "A") {
+                        name.href = level.url;
+                        name.target = "_blank";
+                        name.rel = "noopener noreferrer";
+                    }
+
+                    const creator = config.id === "pointercrate-ranking" && level.urlCriador
+                        ? document.createElement("a") : document.createElement("span");
+                    creator.className = "pointercrate-creator";
+                    creator.textContent = level.criador;
+                    if (creator.tagName === "A") {
+                        creator.href = level.urlCriador;
+                        creator.target = "_blank";
+                        creator.rel = "noopener noreferrer";
+                    }
+
+                    details.append(name, creator);
+                    card.append(position, movement, details);
+                    group.appendChild(card);
+                });
+                return group;
+            };
+
+            track.append(createGroup(), createGroup());
         })
         .catch(error => {
             console.error("[DashWatch] Não foi possível montar " + config.titulo + ":", error);
