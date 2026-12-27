@@ -1307,3 +1307,16 @@ footer strong {
     .pointercrate-card { flex-basis: 165px; min-height: 55px; }
     .pointercrate-ranking-source { padding: 7px; font-size: 8px; }
 }
+
+
+/* Texto das notícias em peso normal; negrito reservado a marcações explícitas. */
+main article .body,
+main article .body p,
+main article .body li {
+    font-weight: 400 !important;
+}
+
+main article .body strong,
+main article .body b {
+    font-weight: 700 !important;
+}
