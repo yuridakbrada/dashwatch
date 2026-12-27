@@ -996,3 +996,173 @@ footer strong {
 /* Links editoriais usam a mesma tipografia e cor do texto ao redor. */
 .body a { color: inherit; font: inherit; text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 2px; }
 .body a:hover { color: inherit; text-decoration-color: currentColor; }
+
+
+/* Redesign dos rankings Top 50: lista legível, compacta e responsiva. */
+.pointercrate-ranking {
+    --ranking-accent: var(--accent);
+    position: relative;
+    margin: 28px 0 30px;
+    padding: 20px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--ranking-accent);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+#pemonlist-ranking {
+    --ranking-accent: #7864c8;
+}
+.pointercrate-ranking-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 0 16px;
+}
+.pointercrate-ranking-title-group {
+    min-width: 0;
+}
+.pointercrate-ranking-eyebrow {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--ranking-accent);
+    font: 800 9px/1.2 Arial, sans-serif;
+    letter-spacing: 1.5px;
+}
+.pointercrate-ranking-heading h2 {
+    margin: 0;
+    color: var(--text);
+    font: 700 clamp(20px, 3vw, 25px)/1.15 Georgia, "Times New Roman", serif;
+    letter-spacing: -.35px;
+}
+.pointercrate-ranking-subtitle {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font: 12px/1.4 Arial, sans-serif;
+}
+.pointercrate-ranking-source {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 11px;
+    border: 1px solid color-mix(in srgb, var(--ranking-accent) 35%, var(--border));
+    border-radius: 7px;
+    color: var(--ranking-accent);
+    font: 800 9px Arial, sans-serif;
+    letter-spacing: .35px;
+    text-decoration: none;
+    transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+.pointercrate-ranking-source:hover {
+    transform: translateY(-1px);
+    background: var(--ranking-accent);
+    color: #fff;
+}
+.pointercrate-ranking-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 9px;
+    max-height: 490px;
+    overflow-y: auto;
+    padding: 2px 6px 2px 2px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ranking-accent) var(--surface-soft);
+    overscroll-behavior: contain;
+}
+.pointercrate-ranking-list::-webkit-scrollbar { width: 7px; }
+.pointercrate-ranking-list::-webkit-scrollbar-track {
+    border-radius: 10px;
+    background: var(--surface-soft);
+}
+.pointercrate-ranking-list::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--ranking-accent) 65%, var(--border));
+}
+.pointercrate-ranking-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 49px;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-soft);
+    transition: border-color .16s ease, background .16s ease, transform .16s ease;
+}
+.pointercrate-ranking-row:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--ranking-accent) 48%, var(--border));
+    background: var(--surface);
+}
+.pointercrate-position {
+    display: inline-flex;
+    flex: 0 0 29px;
+    align-items: center;
+    justify-content: center;
+    width: 29px;
+    height: 29px;
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--muted);
+    font: 800 10px/1 Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+.pointercrate-ranking-details {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    gap: 3px;
+}
+.pointercrate-level {
+    display: block;
+    overflow: hidden;
+    color: var(--text);
+    font: 750 12px/1.25 Arial, sans-serif;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.pointercrate-creator {
+    display: block;
+    overflow: hidden;
+    color: var(--muted);
+    font: 10px/1.2 Arial, sans-serif;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.pointercrate-level:hover,
+.pointercrate-creator:hover { color: var(--ranking-accent); }
+.pointercrate-ranking-row.is-top-three {
+    border-color: color-mix(in srgb, var(--ranking-accent) 34%, var(--border));
+    background: color-mix(in srgb, var(--ranking-accent) 7%, var(--surface));
+}
+.pointercrate-ranking-row.is-rank-1 .pointercrate-position {
+    background: #d7ad42;
+    color: #211a08;
+}
+.pointercrate-ranking-row.is-rank-2 .pointercrate-position {
+    background: #aeb8c4;
+    color: #17202b;
+}
+.pointercrate-ranking-row.is-rank-3 .pointercrate-position {
+    background: #b9825d;
+    color: #25150d;
+}
+@media (max-width: 650px) {
+    .pointercrate-ranking { margin: 20px 0 24px; padding: 15px; border-radius: 11px; }
+    .pointercrate-ranking-heading { align-items: flex-start; gap: 10px; }
+    .pointercrate-ranking-source { min-height: 30px; padding: 0 8px; font-size: 8px; }
+    .pointercrate-ranking-list { grid-template-columns: 1fr; max-height: 420px; }
+    .pointercrate-ranking-row { min-height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pointercrate-ranking-row,
+    .pointercrate-ranking-source { transition: none; }
+}
