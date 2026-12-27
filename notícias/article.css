@@ -1166,3 +1166,144 @@ footer strong {
     .pointercrate-ranking-row,
     .pointercrate-ranking-source { transition: none; }
 }
+
+
+/* Rankings em marquee horizontal — compacto e com indicadores de movimentação. */
+.pointercrate-ranking {
+    --ranking-accent: var(--accent);
+    margin: 24px 0 27px;
+    padding: 16px 0 13px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--ranking-accent);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+#pemonlist-ranking { --ranking-accent: #7864c8; }
+.pointercrate-ranking-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 15px 13px;
+}
+.pointercrate-ranking-title-group { min-width: 0; }
+.pointercrate-ranking-eyebrow {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--ranking-accent);
+    font: 800 9px/1.2 Arial, sans-serif;
+    letter-spacing: 1.25px;
+}
+.pointercrate-ranking-heading h2 {
+    margin: 0;
+    color: var(--text);
+    font: 700 20px/1.15 Georgia, "Times New Roman", serif;
+}
+.pointercrate-ranking-subtitle {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font: 11px/1.35 Arial, sans-serif;
+}
+.pointercrate-ranking-source {
+    flex: 0 0 auto;
+    padding: 8px 10px;
+    border: 1px solid color-mix(in srgb, var(--ranking-accent) 40%, var(--border));
+    border-radius: 6px;
+    color: var(--ranking-accent);
+    font: 800 9px Arial, sans-serif;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.pointercrate-ranking-source:hover {
+    background: var(--ranking-accent);
+    color: #fff;
+}
+.pointercrate-marquee {
+    width: 100%;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 2.5%, #000 97.5%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 2.5%, #000 97.5%, transparent);
+}
+.pointercrate-track {
+    display: flex;
+    width: max-content;
+    animation: pointercrate-article-scroll 105s linear infinite;
+    will-change: transform;
+}
+.pointercrate-ranking:hover .pointercrate-track,
+.pointercrate-ranking:focus-within .pointercrate-track { animation-play-state: paused; }
+.pointercrate-group {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+    padding-right: 8px;
+}
+.pointercrate-card {
+    display: grid;
+    grid-template-columns: 28px 15px minmax(0, 1fr);
+    align-items: center;
+    flex: 0 0 188px;
+    gap: 7px;
+    min-height: 59px;
+    padding: 8px 9px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-soft);
+}
+.pointercrate-position {
+    color: var(--ranking-accent);
+    font: 800 10px Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+.pointercrate-movement {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font: 900 12px Arial, sans-serif;
+}
+.pointercrate-movement.is-up { color: #159447; }
+.pointercrate-movement.is-down { color: #d32f2f; }
+.pointercrate-movement.is-stable,
+.pointercrate-movement.is-unknown { color: var(--muted); }
+.pointercrate-ranking-details {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 3px;
+}
+.pointercrate-level {
+    display: block;
+    overflow: hidden;
+    color: var(--text);
+    font: 750 12px/1.2 Arial, sans-serif;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.pointercrate-creator {
+    display: block;
+    overflow: hidden;
+    color: var(--muted);
+    font: 10px/1.2 Arial, sans-serif;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.pointercrate-level:hover,
+.pointercrate-creator:hover { color: var(--ranking-accent); }
+@keyframes pointercrate-article-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pointercrate-track { animation: none; }
+}
+@media (max-width: 600px) {
+    .pointercrate-ranking { margin: 18px 0 21px; padding-top: 13px; }
+    .pointercrate-ranking-heading h2 { font-size: 17px; }
+    .pointercrate-ranking-subtitle { font-size: 10px; }
+    .pointercrate-card { flex-basis: 165px; min-height: 55px; }
+    .pointercrate-ranking-source { padding: 7px; font-size: 8px; }
+}
