@@ -1320,3 +1320,93 @@ main article .body strong,
 main article .body b {
     font-weight: 700 !important;
 }
+
+
+/* Ajustes editoriais: corpo realmente normal e destaque apenas em marcações explícitas. */
+main article .body,
+main article .body * {
+    font-weight: 400 !important;
+}
+main article .body strong,
+main article .body b {
+    font-weight: 700 !important;
+}
+main article .back { margin-bottom: 8px !important; }
+main article .category { margin-top: 0 !important; }
+
+/* Top 50: cartões mais nítidos, com hierarquia e movimento contínuo. */
+.pointercrate-ranking {
+    margin: 22px 0 24px !important;
+    padding: 16px 0 14px !important;
+    border: 1px solid color-mix(in srgb, var(--ranking-accent) 28%, var(--border)) !important;
+    border-top: 3px solid var(--ranking-accent) !important;
+    border-radius: 15px !important;
+    background:
+        radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--ranking-accent) 10%, transparent), transparent 58%),
+        var(--surface) !important;
+    box-shadow: 0 12px 32px rgba(0,0,0,.07) !important;
+}
+.pointercrate-ranking-heading { padding: 0 18px 14px !important; }
+.pointercrate-ranking-heading h2 { font-size: clamp(19px, 2.6vw, 24px) !important; letter-spacing: -.45px; }
+.pointercrate-ranking-subtitle { font-size: 11px !important; }
+.pointercrate-ranking-source {
+    border-radius: 999px !important;
+    padding: 9px 13px !important;
+    font-size: 9px !important;
+    letter-spacing: .45px;
+}
+.pointercrate-marquee {
+    overflow: hidden !important;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 1.5%, #000 98.5%, transparent) !important;
+    mask-image: linear-gradient(to right, transparent, #000 1.5%, #000 98.5%, transparent) !important;
+}
+.pointercrate-track {
+    display: flex !important;
+    width: max-content !important;
+    animation: pointercrate-article-scroll 72s linear infinite !important;
+    animation-play-state: running !important;
+    transform: translate3d(0,0,0);
+    will-change: transform;
+}
+.pointercrate-group { gap: 10px !important; padding-right: 10px !important; }
+.pointercrate-card {
+    flex-basis: 205px !important;
+    min-height: 66px !important;
+    grid-template-columns: 34px 16px minmax(0,1fr) !important;
+    gap: 8px !important;
+    padding: 9px 11px !important;
+    border-radius: 10px !important;
+    border-color: color-mix(in srgb, var(--ranking-accent) 16%, var(--border)) !important;
+    background: color-mix(in srgb, var(--surface-soft) 88%, var(--ranking-accent)) !important;
+    box-shadow: 0 3px 10px rgba(0,0,0,.035);
+    transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.pointercrate-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--ranking-accent) 58%, var(--border)) !important;
+    box-shadow: 0 7px 17px rgba(0,0,0,.09);
+}
+.pointercrate-position {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    min-height: 29px;
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--ranking-accent) 12%, var(--surface)) !important;
+    color: var(--ranking-accent) !important;
+    font-size: 10px !important;
+}
+.pointercrate-movement { font-size: 13px !important; }
+.pointercrate-level { font-size: 12px !important; font-weight: 700 !important; }
+.pointercrate-creator { font-size: 10px !important; }
+#pemonlist-ranking .pointercrate-position { color: #8a75df !important; }
+@media (max-width: 600px) {
+    .pointercrate-ranking { margin: 18px 0 20px !important; }
+    .pointercrate-ranking-heading { padding-left: 13px !important; padding-right: 13px !important; }
+    .pointercrate-card { flex-basis: 184px !important; min-height: 61px !important; }
+}
+/* A faixa foi solicitada como elemento animado: mantém o movimento mesmo com a preferência global de movimento reduzido. */
+@media (prefers-reduced-motion: reduce) {
+    .pointercrate-track { animation: pointercrate-article-scroll 110s linear infinite !important; }
+}
