@@ -4,47 +4,73 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101114">
+  <meta name="description" content="Acompanhe as notícias publicadas por este autor no DashWatch.">
   <title>Notícias do autor | DashWatch</title>
   <link rel="shortcut icon" href="../assets/dashwatch_favicon.png" type="image/x-icon">
   <link rel="stylesheet" href="../style.css">
   <style>
-    .author-page{max-width:1000px;margin:0 auto;padding:52px 20px 90px}
-    .author-back{display:inline-block;margin-bottom:28px;color:var(--red);font-weight:800;text-decoration:none;font-size:13px}
-    .author-heading{padding:0 0 24px;border-bottom:1px solid var(--border);margin-bottom:26px}
-    .author-kicker{color:var(--red);font-size:11px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
-    .author-details{min-width:0;flex:1}.author-heading h1{margin:9px 0;font-family:Georgia,serif;font-size:clamp(32px,6vw,52px);overflow-wrap:anywhere}
-    .author-count{color:var(--muted);font-size:14px}
-    .author-profile{display:flex;align-items:center;gap:18px;margin:18px 0 4px}
-    .author-photo{width:88px;height:88px;flex:0 0 88px;object-fit:cover;border-radius:50%;border:2px solid var(--border)}
-    .author-bio{margin:0;color:var(--muted);font-size:14px;line-height:1.65;white-space:pre-wrap}
-    @media(max-width:520px){.author-profile{align-items:flex-start;gap:13px}.author-photo{width:68px;height:68px;flex-basis:68px}}
-    .author-news{display:grid;gap:14px}
-    .author-news-card{padding:20px;border:1px solid var(--border);border-radius:10px;background:var(--surface);transition:transform .2s ease,border-color .2s ease}
-    .author-news-card:hover{transform:translateY(-2px);border-color:var(--red)}
-    .author-news-card a{color:var(--text);text-decoration:none}
-    .author-news-card h2{margin:0 0 9px;font-size:clamp(17px,2.5vw,21px);line-height:1.35}
-    .author-news-card p{margin:0 0 12px;color:var(--muted);font-size:14px;line-height:1.6}
-    .author-news-date{color:var(--muted);font-size:12px}
-    .author-empty{padding:24px;border:1px dashed var(--border);border-radius:10px;color:var(--muted)}
+    :root{--author-accent:var(--red,#d32630)}
+    body{min-height:100vh;background:var(--bg,#f5f5f5);color:var(--text,#202020)}
+    .author-page{width:min(1120px,100%);margin:0 auto;padding:34px 22px 90px}
+    .author-back{display:inline-flex;align-items:center;gap:9px;margin:0 0 22px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.8px;text-decoration:none;transition:color .2s ease,transform .2s ease}
+    .author-back:hover{color:var(--author-accent);transform:translateX(-3px)}
+    .author-hero{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:26px;overflow:hidden;padding:34px;border:1px solid var(--border);border-radius:22px;background:linear-gradient(120deg,color-mix(in srgb,var(--author-accent) 10%,var(--surface)),var(--surface) 58%);box-shadow:0 18px 50px rgba(0,0,0,.07)}
+    .author-hero:after{content:"";position:absolute;width:300px;height:300px;right:-100px;top:-170px;border-radius:50%;border:1px solid color-mix(in srgb,var(--author-accent) 22%,transparent);box-shadow:0 0 0 28px color-mix(in srgb,var(--author-accent) 4%,transparent),0 0 0 58px color-mix(in srgb,var(--author-accent) 3%,transparent);pointer-events:none}
+    .author-avatar-wrap{position:relative;z-index:1;width:126px;height:126px;padding:5px;border-radius:50%;background:linear-gradient(135deg,var(--author-accent),#8b6ce0);box-shadow:0 8px 24px color-mix(in srgb,var(--author-accent) 22%,transparent)}
+    .author-photo,.author-fallback{width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid var(--surface)}
+    .author-fallback{display:grid;place-items:center;background:var(--surface-soft);color:var(--text);font-size:42px;font-weight:900}
+    .author-details{position:relative;z-index:1;min-width:0}
+    .author-kicker{display:inline-flex;align-items:center;gap:8px;color:var(--author-accent);font-size:10px;font-weight:900;letter-spacing:1.7px;text-transform:uppercase}
+    .author-kicker:before{content:"";width:18px;height:2px;background:currentColor}
+    .author-heading h1{margin:9px 0 8px;font-family:Georgia,serif;font-size:clamp(34px,5.5vw,58px);line-height:1.02;letter-spacing:-1.5px;overflow-wrap:anywhere}
+    .author-bio{max-width:650px;margin:0;color:var(--muted);font-size:14px;line-height:1.75;white-space:pre-wrap}
+    .author-stats{display:flex;flex-wrap:wrap;gap:9px;margin-top:19px}
+    .author-stat{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--border);border-radius:999px;background:color-mix(in srgb,var(--surface) 75%,transparent);color:var(--muted);font-size:11px;font-weight:700}
+    .author-stat strong{color:var(--text);font-size:13px}
+    .author-section-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:42px 0 18px;padding-bottom:13px;border-bottom:1px solid var(--border)}
+    .author-section-heading span{display:block;margin-bottom:5px;color:var(--author-accent);font-size:9px;font-weight:900;letter-spacing:1.5px}
+    .author-section-heading h2{margin:0;font-family:Georgia,serif;font-size:clamp(23px,3vw,30px);letter-spacing:-.5px}
+    .author-news{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .author-news-card{min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:15px;background:var(--surface);box-shadow:0 7px 22px rgba(0,0,0,.035);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+    .author-news-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--author-accent) 55%,var(--border));box-shadow:0 16px 34px rgba(0,0,0,.09)}
+    .author-news-link{display:flex;height:100%;flex-direction:column;color:var(--text);text-decoration:none}
+    .author-news-image{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--surface-soft);border-bottom:1px solid var(--border)}
+    .author-news-image[hidden]{display:none}
+    .author-news-content{display:flex;flex:1;flex-direction:column;padding:19px}
+    .author-news-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.25px}
+    .author-news-category{padding:5px 8px;border-radius:5px;background:color-mix(in srgb,var(--author-accent) 10%,var(--surface));color:var(--author-accent);font-size:9px;font-weight:900;text-transform:uppercase}
+    .author-news-card h3{margin:0 0 10px;font-family:Georgia,serif;font-size:clamp(18px,2.3vw,22px);line-height:1.25;letter-spacing:-.25px}
+    .author-news-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}
+    .author-read-more{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:18px;color:var(--author-accent);font-size:10px;font-weight:900;letter-spacing:.8px}
+    .author-read-more span:last-child{font-size:17px;transition:transform .2s ease}
+    .author-news-card:hover .author-read-more span:last-child{transform:translateX(4px)}
+    .author-empty{grid-column:1/-1;padding:28px;border:1px dashed var(--border);border-radius:14px;color:var(--muted);text-align:center;background:var(--surface)}
+    @media(max-width:680px){.author-page{padding:24px 15px 65px}.author-hero{grid-template-columns:1fr;justify-items:start;gap:17px;padding:23px;border-radius:17px}.author-avatar-wrap{width:96px;height:96px}.author-fallback{font-size:34px}.author-news{grid-template-columns:1fr}.author-section-heading{margin-top:32px}}
+    @media(prefers-reduced-motion:reduce){.author-news-card,.author-back,.author-read-more span:last-child{transition:none}}
   </style>
 </head>
 <body>
-  <script>
-    document.body.classList.toggle("dark-mode", localStorage.getItem("theme") === "dark");
-  </script>
+  <script>document.body.classList.toggle("dark-mode", localStorage.getItem("theme") === "dark");</script>
   <main class="author-page">
-    <a class="author-back" href="../">← VOLTAR AO DASHWATCH</a>
-    <header class="author-heading">
-      <div class="author-kicker">Autor</div>
-      <div class="author-profile">
+    <a class="author-back" href="../"><span aria-hidden="true">←</span> VOLTAR PARA O PORTAL</a>
+    <header class="author-hero author-heading">
+      <div class="author-avatar-wrap">
         <img id="author-photo" class="author-photo" alt="" hidden>
-        <div class="author-details">
-          <h1 id="author-name">Carregando...</h1>
-          <p id="author-bio" class="author-bio"></p>
+        <div id="author-fallback" class="author-fallback" aria-hidden="true">A</div>
+      </div>
+      <div class="author-details">
+        <div class="author-kicker">Perfil de autor</div>
+        <h1 id="author-name">Carregando...</h1>
+        <p id="author-bio" class="author-bio"></p>
+        <div class="author-stats">
+          <span class="author-stat"><strong id="author-count">—</strong> publicações</span>
+          <span class="author-stat">DashWatch · Redação</span>
         </div>
       </div>
-      <div class="author-count" id="author-count" aria-live="polite"></div>
     </header>
+    <div class="author-section-heading">
+      <div><span>ARQUIVO DO AUTOR</span><h2>Notícias publicadas</h2></div>
+    </div>
     <section class="author-news" id="author-news" aria-label="Notícias publicadas pelo autor">
       <p class="author-empty">Carregando notícias...</p>
     </section>
@@ -56,6 +82,7 @@
     const count = document.getElementById("author-count");
     const list = document.getElementById("author-news");
     const photo = document.getElementById("author-photo");
+    const fallback = document.getElementById("author-fallback");
     const bio = document.getElementById("author-bio");
     const normalize = value => String(value || "").trim().toLocaleLowerCase("pt-BR");
 
@@ -63,15 +90,13 @@
       if (!item.data) return "";
       const [year, month, day] = item.data.split("-").map(Number);
       const date = new Date(year, month - 1, day);
-      const formatted = new Intl.DateTimeFormat("pt-BR", {
-        day: "numeric", month: "long", year: "numeric"
-      }).format(date);
-      return formatted + (item.hora ? " às " + item.hora : "");
+      return new Intl.DateTimeFormat("pt-BR", {day:"numeric",month:"long",year:"numeric"}).format(date) +
+        (item.hora ? " · " + item.hora : "");
     }
 
     if (!author) {
       name.textContent = "Autor não informado";
-      count.textContent = "Não foi possível identificar o autor solicitado.";
+      count.textContent = "0";
       list.innerHTML = '<p class="author-empty">Acesse esta página pelo nome de um autor em uma notícia.</p>';
     } else {
       Promise.all([
@@ -80,51 +105,85 @@
           return response.json();
         }),
         fetch("../autores.json").then(response => response.ok ? response.json() : []).catch(() => [])
-      ])
-        .then(([items, authors]) => {
-          const profile = (Array.isArray(authors) ? authors : [])
-            .find(item => normalize(item.nickname) === normalize(author));
-          name.textContent = profile?.nome || author;
-          document.title = "Notícias de " + (profile?.nome || author) + " | DashWatch";
-          bio.textContent = profile?.bio || "";
-          const photoURL = String(profile?.foto || "");
-          if (/^https:\/\//i.test(photoURL)) {
-            photo.src = photoURL;
-            photo.hidden = false;
+      ]).then(([items, authors]) => {
+        const profile = (Array.isArray(authors) ? authors : []).find(item => normalize(item.nickname) === normalize(author));
+        const displayName = profile?.nome || author;
+        name.textContent = displayName;
+        document.title = "Notícias de " + displayName + " | DashWatch";
+        bio.textContent = profile?.bio || "Autor do DashWatch.";
+        fallback.textContent = displayName.charAt(0).toLocaleUpperCase("pt-BR") || "A";
+
+        const photoURL = String(profile?.foto || "");
+        if (/^https:\/\//i.test(photoURL)) {
+          photo.src = photoURL;
+          photo.alt = "Foto de " + displayName;
+          photo.hidden = false;
+          fallback.hidden = true;
+          photo.onerror = () => { photo.hidden = true; fallback.hidden = false; };
+        }
+
+        const articles = (Array.isArray(items) ? items : [])
+          .filter(item => normalize(item.autor) === normalize(author))
+          .sort((a,b) => (String(b.data||"")+" "+String(b.hora||"")).localeCompare(String(a.data||"")+" "+String(a.hora||"")));
+        count.textContent = String(articles.length);
+        list.replaceChildren();
+
+        if (!articles.length) {
+          const empty = document.createElement("p");
+          empty.className = "author-empty";
+          empty.textContent = "Nenhuma notícia encontrada para este autor.";
+          list.appendChild(empty);
+          return;
+        }
+
+        articles.forEach(item => {
+          const card = document.createElement("article");
+          card.className = "author-news-card";
+          const link = document.createElement("a");
+          link.className = "author-news-link";
+          link.href = "../" + String(item.url || "").replace(/^\/+/, "");
+
+          if (item.imagem) {
+            const image = document.createElement("img");
+            image.className = "author-news-image";
+            image.alt = "";
+            image.loading = "lazy";
+            image.src = /^https:\/\//i.test(item.imagem) ? item.imagem : "../" + String(item.imagem).replace(/^\/+/, "");
+            image.onerror = () => image.hidden = true;
+            link.appendChild(image);
           }
-          const articles = (Array.isArray(items) ? items : [])
-            .filter(item => normalize(item.autor) === normalize(author))
-            .sort((a, b) => (String(b.data || "") + " " + String(b.hora || "")).localeCompare(String(a.data || "") + " " + String(a.hora || "")));
-          count.textContent = articles.length + (articles.length === 1 ? " notícia publicada" : " notícias publicadas");
-          list.replaceChildren();
-          if (!articles.length) {
-            const empty = document.createElement("p");
-            empty.className = "author-empty";
-            empty.textContent = "Nenhuma notícia encontrada para este autor.";
-            list.appendChild(empty);
-            return;
-          }
-          articles.forEach(item => {
-            const card = document.createElement("article");
-            card.className = "author-news-card";
-            const link = document.createElement("a");
-            link.href = "../" + String(item.url || "").replace(/^\/+/, "");
-            const title = document.createElement("h2");
-            title.textContent = item.titulo || "Notícia sem título";
-            const description = document.createElement("p");
-            description.textContent = item.descricao || "";
-            const date = document.createElement("div");
-            date.className = "author-news-date";
-            date.textContent = formatDate(item);
-            link.append(title, description, date);
-            card.appendChild(link);
-            list.appendChild(card);
-          });
-        })
-        .catch(() => {
-          count.textContent = "Não foi possível carregar as notícias.";
-          list.innerHTML = '<p class="author-empty">O catálogo de notícias está indisponível no momento.</p>';
+
+          const content = document.createElement("div");
+          content.className = "author-news-content";
+          const meta = document.createElement("div");
+          meta.className = "author-news-meta";
+          const category = document.createElement("span");
+          category.className = "author-news-category";
+          category.textContent = item.categoria || "Notícia";
+          const date = document.createElement("span");
+          date.textContent = formatDate(item);
+          meta.append(category, date);
+
+          const title = document.createElement("h3");
+          title.textContent = item.titulo || "Notícia sem título";
+          const description = document.createElement("p");
+          description.textContent = item.descricao || "";
+          const readMore = document.createElement("div");
+          readMore.className = "author-read-more";
+          const label = document.createElement("span");
+          label.textContent = "LER NOTÍCIA";
+          const arrow = document.createElement("span");
+          arrow.textContent = "→";
+          readMore.append(label, arrow);
+          content.append(meta, title, description, readMore);
+          link.appendChild(content);
+          card.appendChild(link);
+          list.appendChild(card);
         });
+      }).catch(() => {
+        count.textContent = "0";
+        list.innerHTML = '<p class="author-empty">O catálogo de notícias está indisponível no momento.</p>';
+      });
     }
   </script>
 </body>
