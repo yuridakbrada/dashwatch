@@ -21,9 +21,10 @@ const DW_ARTICLE_SECTION = "../".repeat(Math.max(1, DW_ARTICLE_DEPTH - 1));
     if (!articleStyles) {
         articleStyles = document.createElement("link");
         articleStyles.rel = "stylesheet";
-        articleStyles.href = DW_ARTICLE_SECTION + "article.css";
         document.head.appendChild(articleStyles);
     }
+    // Evita cache antigo e garante que o CSS editorial atualizado seja usado.
+    articleStyles.href = DW_ARTICLE_SECTION + "article.css?v=20261227-2";
 
     // A folha oficial do index é carregada por último para que o header use exatamente o mesmo CSS.
     let homeStyles = document.querySelector('link[rel="stylesheet"][href*="style.css"]');
@@ -49,6 +50,13 @@ const DW_ARTICLE_SECTION = "../".repeat(Math.max(1, DW_ARTICLE_DEPTH - 1));
         articleElement.parentNode.insertBefore(normalizedMain, articleElement);
         normalizedMain.appendChild(articleElement);
     }
+    // Remove a quebra de linha antiga que criava um vão entre o botão de retorno e a categoria.
+    document.querySelectorAll("main article .back").forEach(link => {
+        let next = link.nextSibling;
+        while (next && next.nodeType === Node.TEXT_NODE && !next.textContent.trim()) next = next.nextSibling;
+        if (next?.nodeType === Node.ELEMENT_NODE && next.tagName === "BR") next.remove();
+    });
+
     document.querySelectorAll(".article-body").forEach(element => {
         element.classList.remove("article-body");
         element.classList.add("body");
