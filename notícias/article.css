@@ -1410,3 +1410,10 @@ main article .category { margin-top: 0 !important; }
 @media (prefers-reduced-motion: reduce) {
     .pointercrate-track { animation: pointercrate-article-scroll 110s linear infinite !important; }
 }
+
+
+/* O movimento da faixa não deve ser interrompido pelo hover nem pela preferência do sistema. */
+.pointercrate-ranking:hover .pointercrate-track,
+.pointercrate-ranking:focus-within .pointercrate-track {
+    animation-play-state: running !important;
+}
