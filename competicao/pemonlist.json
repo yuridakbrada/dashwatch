@@ -2,251 +2,301 @@
   {
     "posicao": 1,
     "nome": "Nautical Nightmares",
-    "criador": "RealJera"
+    "criador": "RealJera",
+    "posicaoAnterior": null
   },
   {
     "posicao": 2,
     "nome": "delightful climb",
-    "criador": "JuNiOr202"
+    "criador": "JuNiOr202",
+    "posicaoAnterior": null
   },
   {
     "posicao": 3,
     "nome": "Diamonds For Dashers",
-    "criador": "yunotyou"
+    "criador": "yunotyou",
+    "posicaoAnterior": null
   },
   {
     "posicao": 4,
     "nome": "fake sunrise",
-    "criador": "FakeHATETAG"
+    "criador": "FakeHATETAG",
+    "posicaoAnterior": null
   },
   {
     "posicao": 5,
     "nome": "Breakout",
-    "criador": "iIShadowIi"
+    "criador": "iIShadowIi",
+    "posicaoAnterior": null
   },
   {
     "posicao": 6,
     "nome": "Marathon",
-    "criador": "ThiKn"
+    "criador": "ThiKn",
+    "posicaoAnterior": null
   },
   {
     "posicao": 7,
     "nome": "Monitoring",
-    "criador": "MadisonYuko"
+    "criador": "MadisonYuko",
+    "posicaoAnterior": null
   },
   {
     "posicao": 8,
     "nome": "ANGEL ON A SATELLITE",
-    "criador": "MadisonYuko"
+    "criador": "MadisonYuko",
+    "posicaoAnterior": null
   },
   {
     "posicao": 9,
     "nome": "Crerro Kaizo IV",
-    "criador": "Crerro"
+    "criador": "Crerro",
+    "posicaoAnterior": null
   },
   {
     "posicao": 10,
     "nome": "i loved you",
-    "criador": "No ob"
+    "criador": "No ob",
+    "posicaoAnterior": null
   },
   {
     "posicao": 11,
     "nome": "AvantGarde",
-    "criador": "ITZtoret"
+    "criador": "ITZtoret",
+    "posicaoAnterior": null
   },
   {
     "posicao": 12,
     "nome": "Meat Tower",
-    "criador": "Crerro"
+    "criador": "Crerro",
+    "posicaoAnterior": null
   },
   {
     "posicao": 13,
     "nome": "CONVOLUTION",
-    "criador": "MaddyGMD"
+    "criador": "MaddyGMD",
+    "posicaoAnterior": null
   },
   {
     "posicao": 14,
     "nome": "Nullspace",
-    "criador": "No ob"
+    "criador": "No ob",
+    "posicaoAnterior": null
   },
   {
     "posicao": 15,
     "nome": "glungus",
-    "criador": "dpoopoop"
+    "criador": "dpoopoop",
+    "posicaoAnterior": null
   },
   {
     "posicao": 16,
     "nome": "dish rags",
-    "criador": "MaddyGMD"
+    "criador": "MaddyGMD",
+    "posicaoAnterior": null
   },
   {
     "posicao": 17,
     "nome": "IWannaPlatformerList",
-    "criador": "Legoyoshi3"
+    "criador": "Legoyoshi3",
+    "posicaoAnterior": null
   },
   {
     "posicao": 18,
     "nome": "HEAVIER METAL",
-    "criador": "Samamba"
+    "criador": "Samamba",
+    "posicaoAnterior": null
   },
   {
     "posicao": 19,
     "nome": "ToDIE",
-    "criador": "paga2000"
+    "criador": "paga2000",
+    "posicaoAnterior": null
   },
   {
     "posicao": 20,
     "nome": "Rabbit Hole",
-    "criador": "MadisonYuko"
+    "criador": "MadisonYuko",
+    "posicaoAnterior": null
   },
   {
     "posicao": 21,
     "nome": "CaveOfTheScarletSky",
-    "criador": "MadisonYuko"
+    "criador": "MadisonYuko",
+    "posicaoAnterior": null
   },
   {
     "posicao": 22,
     "nome": "vortex",
-    "criador": "FakeHATETAG"
+    "criador": "FakeHATETAG",
+    "posicaoAnterior": null
   },
   {
     "posicao": 23,
     "nome": "City of Tears",
-    "criador": "23jabeln"
+    "criador": "23jabeln",
+    "posicaoAnterior": null
   },
   {
     "posicao": 24,
     "nome": "MT UBER",
-    "criador": "thearmyants"
+    "criador": "thearmyants",
+    "posicaoAnterior": null
   },
   {
     "posicao": 25,
     "nome": "Crime And Punishment",
-    "criador": "itzCybercube"
+    "criador": "itzCybercube",
+    "posicaoAnterior": null
   },
   {
     "posicao": 26,
     "nome": "Null",
-    "criador": "RealJera"
+    "criador": "RealJera",
+    "posicaoAnterior": null
   },
   {
     "posicao": 27,
     "nome": "r a g e",
-    "criador": "Mo5h"
+    "criador": "Mo5h",
+    "posicaoAnterior": null
   },
   {
     "posicao": 28,
     "nome": "Uhm Huh",
-    "criador": "Crerro"
+    "criador": "Crerro",
+    "posicaoAnterior": null
   },
   {
     "posicao": 29,
     "nome": "Starlight Cyclone",
-    "criador": "TNTking531"
+    "criador": "TNTking531",
+    "posicaoAnterior": null
   },
   {
     "posicao": 30,
     "nome": "Medramint",
-    "criador": "vLibra"
+    "criador": "vLibra",
+    "posicaoAnterior": null
   },
   {
     "posicao": 31,
     "nome": "Ambidexter",
-    "criador": "TestFiles"
+    "criador": "TestFiles",
+    "posicaoAnterior": null
   },
   {
     "posicao": 32,
     "nome": "Creepier Needle",
-    "criador": "CreatorCreepy"
+    "criador": "CreatorCreepy",
+    "posicaoAnterior": null
   },
   {
     "posicao": 33,
     "nome": "Super Temu Guy",
-    "criador": "panap"
+    "criador": "panap",
+    "posicaoAnterior": null
   },
   {
     "posicao": 34,
     "nome": "Yimu",
-    "criador": "mariokirby1703"
+    "criador": "mariokirby1703",
+    "posicaoAnterior": null
   },
   {
     "posicao": 35,
     "nome": "Ill fly 2 you",
-    "criador": "egorpro0606"
+    "criador": "egorpro0606",
+    "posicaoAnterior": null
   },
   {
     "posicao": 36,
     "nome": "im happy 4 you",
-    "criador": "No ob"
+    "criador": "No ob",
+    "posicaoAnterior": null
   },
   {
     "posicao": 37,
     "nome": "Lava Trials II",
-    "criador": "LikeGG"
+    "criador": "LikeGG",
+    "posicaoAnterior": null
   },
   {
     "posicao": 38,
     "nome": "The Capital",
-    "criador": "JellyPPG"
+    "criador": "JellyPPG",
+    "posicaoAnterior": null
   },
   {
     "posicao": 39,
     "nome": "Trouncy Ball",
-    "criador": "lappwv"
+    "criador": "lappwv",
+    "posicaoAnterior": null
   },
   {
     "posicao": 40,
     "nome": "WRISTS UNTIED",
-    "criador": "No ob"
+    "criador": "No ob",
+    "posicaoAnterior": null
   },
   {
     "posicao": 41,
     "nome": "Crerro Kaizo II",
-    "criador": "Crerro"
+    "criador": "Crerro",
+    "posicaoAnterior": null
   },
   {
     "posicao": 42,
     "nome": "Fulmination",
-    "criador": "IvanCrafter026"
+    "criador": "IvanCrafter026",
+    "posicaoAnterior": null
   },
   {
     "posicao": 43,
     "nome": "the coldest place",
-    "criador": "iownfish"
+    "criador": "iownfish",
+    "posicaoAnterior": null
   },
   {
     "posicao": 44,
     "nome": "Project BUZZKILL",
-    "criador": "Superkobster"
+    "criador": "Superkobster",
+    "posicaoAnterior": null
   },
   {
     "posicao": 45,
     "nome": "Chaos Ball Theory",
-    "criador": "DustyBud"
+    "criador": "DustyBud",
+    "posicaoAnterior": null
   },
   {
     "posicao": 46,
     "nome": "Dead Of Night",
-    "criador": "TMco"
+    "criador": "TMco",
+    "posicaoAnterior": null
   },
   {
     "posicao": 47,
     "nome": "Aerios",
-    "criador": "Orelu"
+    "criador": "Orelu",
+    "posicaoAnterior": null
   },
   {
     "posicao": 48,
     "nome": "Nuh Uh",
-    "criador": "Chloe"
+    "criador": "Chloe",
+    "posicaoAnterior": null
   },
   {
     "posicao": 49,
     "nome": "Heavenly Echo",
-    "criador": "IplmaI"
+    "criador": "IplmaI",
+    "posicaoAnterior": null
   },
   {
     "posicao": 50,
     "nome": "Babel",
-    "criador": "Hgdd"
+    "criador": "Hgdd",
+    "posicaoAnterior": null
   }
 ]
