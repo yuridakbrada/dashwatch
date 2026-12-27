@@ -1434,3 +1434,17 @@ main article .body h3 {
     font-family: Inter, "Segoe UI", Arial, sans-serif !important;
     font-weight: 700 !important;
 }
+
+
+/* Override final: o texto corrido deve ficar leve; só marcações explícitas ficam em negrito. */
+main article .body,
+main article .body * {
+    font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+    font-weight: 300 !important;
+}
+main article .body strong,
+main article .body b,
+main article .body h2,
+main article .body h3 {
+    font-weight: 700 !important;
+}
