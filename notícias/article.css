@@ -1434,3 +1434,13 @@ body.dark-mode main article .body strong,
 body.dark-mode main article .body b {
     color: #fff !important;
 }
+
+
+/* Títulos de seção das notícias: branco, separados do texto corrido cinza. */
+main article .body h2,
+main article .body h3,
+main article .body h4,
+main article .body .section-title {
+    color: #fff !important;
+    font-weight: 700 !important;
+}
