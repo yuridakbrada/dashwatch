@@ -1417,3 +1417,20 @@ main article .category { margin-top: 0 !important; }
 .pointercrate-ranking:focus-within .pointercrate-track {
     animation-play-state: running !important;
 }
+
+
+/* Contraste editorial: texto comum cinza e destaques em branco no tema escuro. */
+main article .body,
+main article .body p,
+main article .body li {
+    color: var(--muted) !important;
+}
+main article .body strong,
+main article .body b {
+    color: var(--text) !important;
+    font-weight: 700 !important;
+}
+body.dark-mode main article .body strong,
+body.dark-mode main article .body b {
+    color: #fff !important;
+}
